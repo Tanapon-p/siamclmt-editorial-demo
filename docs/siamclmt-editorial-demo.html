@@ -7,8 +7,8 @@
   <title>SiamClmt | Mock-up เว็บบรรณาธิการ</title>
   <style>
     :root {
-      --page: #f2f5f9; --paper: #fff; --ink: #15243a; --muted: #455770;
-      --line: #d8e1eb; --accent: #2350a3; --navy: #182c4a; --wash: #eef4ff;
+      --page: #f3f6fa; --paper: #fff; --ink: #15243a; --muted: #465872;
+      --line: #d9e2ef; --accent: #234e98; --navy: #182c4a; --wash: #edf3fc;
       --upgrade-ink: #57368c; --upgrade-fill: #f5eefc; --upgrade-line: #bc9fdf;
       --green: #18583e; --green-bg: #e8f4ed; --amber: #705119; --amber-bg: #fff3d7;
       background: var(--page); color: var(--ink);
@@ -23,22 +23,22 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     ::selection { background: #c8dcff; color: #132d59; }
     [hidden], [data-mode="phase"] [data-max], [data-mode="max"] [data-phase] { display: none !important; }
-    .wrap { width: min(74rem, calc(100% - 5rem)); margin-inline: auto; }
+    .wrap { width: min(75rem, calc(100% - 3rem)); margin-inline: auto; }
     .masthead { background: var(--paper); border-bottom: 1px solid var(--line); }
-    .masthead .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4.25rem; }
+    .masthead .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.65rem; }
     .wordmark { font-size: 1.22rem; font-weight: 750; letter-spacing: -.035em; }
     .masthead a { font-size: .875rem; font-weight: 650; padding-block: .55rem; }
-    main { padding-block: 2.25rem 3rem; }
-    h1 { font-size: 2.35rem; line-height: 1.25; font-weight: 730; letter-spacing: -.025em; }
+    main { padding-block: 2rem 2.5rem; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.3; font-weight: 730; letter-spacing: -.025em; }
     h2 { font-size: 1.24rem; line-height: 1.38; }
     h3 { font-size: 1rem; }
     h4 { font-size: .95rem; }
-    .intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.35rem; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.15rem; }
     .intro p { padding-top: .4rem; }
     .muted { color: var(--muted); font-size: .89rem; }
     .picker {
       display: flex; gap: .25rem; padding: .25rem;
-      background: #e5edf8; border: 1px solid var(--line); border-radius: .65rem;
+      background: var(--paper); border: 1px solid var(--line); border-radius: .65rem;
     }
     .picker button {
       min-width: 7.3rem; min-height: 2.9rem; background: transparent; border: 0; border-radius: .4rem;
@@ -50,26 +50,32 @@
     .picker small { display: block; font-size: .7rem; font-weight: 500; white-space: nowrap; }
     .shell { border: 1px solid var(--line); border-radius: .875rem; background: var(--paper); }
     .navigation {
-      display: flex; flex-wrap: wrap; gap: .25rem; padding: .55rem .85rem;
-      background: #e8eef7; border-bottom: 1px solid var(--line); border-radius: .825rem .825rem 0 0;
+      display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .5rem .75rem;
+      background: var(--paper); border-bottom: 1px solid var(--line); border-radius: .825rem .825rem 0 0;
     }
+    .nav-group { display: flex; flex-wrap: wrap; gap: .25rem; align-items: stretch; }
+    .nav-tools { margin-inline-start: auto; }
     .navigation button {
-      min-height: 2.6rem; padding: .38rem .75rem; border: 1px solid transparent; border-radius: .4rem;
-      background: transparent; color: var(--muted); font-size: .875rem; font-weight: 650;
+      min-height: 2.75rem; padding: .38rem .65rem; border: 1px solid transparent; border-radius: .4rem;
+      background: transparent; color: var(--muted); font-size: .9rem; font-weight: 650;
     }
-    .navigation button:hover { background: #dbe6f7; color: var(--accent); }
-    .navigation button[aria-current="page"] { background: var(--paper); color: var(--accent); border-color: #b8cbe7; }
+    .navigation button:hover { background: var(--wash); color: var(--accent); }
+    .navigation button[aria-current="page"] { background: var(--navy); color: white; border-color: var(--navy); }
+    .navigation [data-tab="illustration"][aria-current="page"] { background: var(--upgrade-ink); border-color: var(--upgrade-ink); }
+    .nav-addon { color: var(--upgrade-ink); font-size: .72rem; margin-inline-start: .22rem; }
+    .navigation button[aria-current="page"] .nav-addon { color: inherit; }
     .panel { padding: 1.35rem; }
     .mode-preview {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .48rem 1rem;
-      padding: .72rem .9rem; margin: .85rem 1.35rem 0;
-      border: 1px solid var(--upgrade-line); border-radius: .55rem; background: var(--upgrade-fill);
+      display: flex; align-items: start; justify-content: space-between; gap: .35rem .8rem; flex-wrap: wrap;
+      padding: .36rem .7rem; margin: .7rem 1.35rem 0;
+      border: 1px solid var(--upgrade-line); border-radius: .55rem; background: var(--paper);
       color: var(--upgrade-ink);
     }
-    .mode-preview ul { padding-inline-start: 1rem; font-size: .82rem; }
-    .mode-preview li + li { margin-top: .12rem; }
-    .mode-preview .button { align-self: center; }
-    .mode-preview.is-shared { background: #f6f8fc; border-color: var(--line); color: var(--muted); }
+    .mode-preview details { flex: 1 1 12rem; }
+    .mode-preview summary { min-height: 2.2rem; padding-block: .44rem; cursor: pointer; font-size: .88rem; font-weight: 680; width: fit-content; }
+    .mode-preview ul { padding: 0 0 .45rem 1.12rem; font-size: .88rem; }
+    .mode-preview li + li { margin-top: .2rem; }
+    .mode-preview .button { min-height: 2.2rem; color: var(--upgrade-ink); border-color: var(--upgrade-line); }
     .upgrade-zone {
       padding: .65rem; border: 1px solid var(--upgrade-line); border-radius: .48rem;
       background: var(--upgrade-fill);
@@ -88,7 +94,7 @@
     .panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
     .panel-heading p { margin-top: .3rem; }
     .button {
-      min-height: 2.6rem; padding: .45rem .75rem; border: 1px solid #becce0; border-radius: .4rem;
+      min-height: 2.75rem; padding: .45rem .75rem; border: 1px solid #becce0; border-radius: .4rem;
       background: var(--paper); color: var(--ink); font-size: .86rem; line-height: 1.35; font-weight: 660;
     }
     .button:hover, .button[aria-pressed="true"] { background: var(--wash); border-color: #90aad4; color: var(--accent); }
@@ -96,6 +102,7 @@
     .button.primary:hover { background: #1a4088; }
     .button:disabled { color: var(--muted); background: var(--page); border-color: var(--line); }
     .tools { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+    .next-step { display: flex; justify-content: flex-end; margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line); }
     .tag { display: inline-flex; padding: .16rem .48rem; border-radius: .3rem; background: var(--wash); color: var(--accent); font-size: .75rem; font-weight: 670; }
     .tag[data-status="accepted"], .tag.ok { background: var(--green-bg); color: var(--green); }
     .tag[data-status="pending"], .tag.warn { background: var(--amber-bg); color: var(--amber); }
@@ -175,6 +182,7 @@
     .illustration-note { margin-bottom: .9rem; }
     .illustration-downloads { margin-bottom: .85rem; }
     .illustration-downloads a { display: inline-flex; align-items: center; text-decoration: none; }
+    .mobile-document-picker { display: none; }
     .document-comparison {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -260,16 +268,24 @@
       .intro { margin-bottom: .85rem; }
       .picker { width: 100%; }
       .picker button { flex: 1; min-width: 0; }
-      .navigation { padding: .4rem; gap: .1rem; }
-      .navigation button { font-size: .79rem; padding-inline: .45rem; }
+      .navigation { padding: .35rem .45rem; gap: .24rem; }
+      .nav-group { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .15rem; }
+      .nav-tools { grid-template-columns: max-content max-content; margin-inline-start: 0; }
+      .navigation button { font-size: .85rem; padding-inline: .15rem; }
+      .nav-tools button { padding-inline: .45rem; }
       .panel { padding: .75rem; }
-      .mode-preview { grid-template-columns: minmax(0, 1fr); margin: .65rem .75rem 0; }
-      .mode-preview .button { justify-self: start; }
+      .mode-preview { margin: .55rem .75rem 0; }
+      .mode-preview details { flex-basis: auto; }
+      .mode-preview .button { padding-inline: .45rem; font-size: .8rem; }
       .panel-heading { flex-wrap: wrap; gap: .55rem; margin-bottom: .75rem; }
       .workspace, .review-grid, .settings-grid, .document-comparison { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
       .box, .sample-sheet { padding: .75rem; }
       .doc { flex-wrap: wrap; }
       .docx-page { margin: .55rem; padding: .75rem; }
+      .mobile-document-picker { display: flex; margin-block: .45rem .6rem; }
+      .mobile-document-picker .button { flex: 1; }
+      .document-comparison[data-mobile-preview="before"] #illustration-result,
+      .document-comparison[data-mobile-preview="after"] .docx-card:first-child { display: none; }
     }
   </style>
 </head>
@@ -285,30 +301,34 @@
     <header class="intro">
       <div>
         <h1>ทดลองใช้เว็บบรรณาธิการ</h1>
-        <p class="muted">ทดลองต้นฉบับตัวอย่างชุดเดียวกัน กรอบสีม่วงแสดงฟีเจอร์ส่วนเพิ่มที่เลือกแยกได้ในตารางราคา</p>
+        <p class="muted">ลองเปิดต้นฉบับ ตรวจข้อเสนอ จัดอ้างอิง และส่งออก Word ด้วยข้อมูลตัวอย่าง</p>
       </div>
-      <div class="picker" id="tier-picker" role="group" aria-label="ระดับที่ต้องการทดลอง">
+      <div class="picker" id="tier-picker" role="group" aria-label="ฟีเจอร์ที่ต้องการทดลอง">
         <button type="button" data-mode-choice="phase" aria-pressed="true">ชุดแนะนำ <small>360,000 บาท</small></button>
-        <button type="button" data-mode-choice="max" aria-pressed="false">แสดงส่วนเพิ่ม <small>เลือกได้รายข้อ</small></button>
+        <button type="button" data-mode-choice="max" aria-pressed="false">ลองส่วนเพิ่ม <small>ราคาแยกรายข้อ</small></button>
       </div>
     </header>
 
     <div class="shell">
       <nav class="navigation" aria-label="หน้าจอในเว็บบรรณาธิการ">
-        <button type="button" data-tab="workspace" aria-current="page">ต้นฉบับ</button>
-        <button type="button" data-tab="review">รายการแก้ไข</button>
-        <button type="button" data-tab="references">อ้างอิง</button>
-        <button type="button" data-tab="illustration">ภาพประกอบ AI</button>
-        <button type="button" data-tab="export">ส่งออก</button>
-        <button type="button" data-tab="settings">กฎและสิทธิ</button>
+        <div class="nav-group" role="group" aria-label="ขั้นตอนบรรณาธิการ">
+          <button type="button" data-tab="workspace" aria-current="page">ต้นฉบับ</button>
+          <button type="button" data-tab="review">รายการแก้ไข</button>
+          <button type="button" data-tab="references">อ้างอิง</button>
+          <button type="button" data-tab="export">ส่งออก</button>
+        </div>
+        <div class="nav-group nav-tools" role="group" aria-label="เครื่องมืออื่น">
+          <button type="button" data-tab="illustration" aria-label="ภาพประกอบ AI" aria-describedby="image-addon">ภาพประกอบ AI <small class="nav-addon" id="image-addon">ส่วนเพิ่ม</small></button>
+          <button type="button" data-tab="settings">กฎและสิทธิ</button>
+        </div>
       </nav>
 
-      <aside class="mode-preview" id="mode-preview" aria-labelledby="mode-preview-title">
-        <div>
-          <h3 id="mode-preview-title"></h3>
+      <aside class="mode-preview" id="mode-preview" aria-label="ฟีเจอร์ส่วนเพิ่มของหน้านี้" hidden>
+        <details id="mode-preview-details">
+          <summary id="mode-preview-title"></summary>
           <ul id="mode-preview-list"></ul>
-        </div>
-        <button data-phase class="button" type="button" id="show-upgrades">ลองเปิดส่วนเพิ่มหน้านี้</button>
+        </details>
+        <button data-phase class="button" type="button" id="show-upgrades">เปิดในเดโม</button>
       </aside>
 
       <section class="panel" data-panel="workspace" aria-labelledby="title-workspace">
@@ -318,8 +338,8 @@
             <p class="muted">เปิดต้นฉบับเพื่อทดลองทีละขั้น หรือเลือกแท็บด้านบนเพื่อดูผลตัวอย่างทันที</p>
           </div>
           <div class="tools">
-            <button class="button" type="button" id="load-file">เปิดต้นฉบับตัวอย่าง</button>
-            <button class="button primary" type="button" id="run" disabled>แสดงผลตรวจจำลอง</button>
+            <button class="button primary" type="button" id="load-file">เปิดต้นฉบับตัวอย่าง</button>
+            <button class="button primary" type="button" id="run" hidden disabled>แสดงผลตรวจจำลอง</button>
           </div>
         </header>
         <div class="workspace">
@@ -337,7 +357,7 @@
           </article>
           <article class="box quiet" id="empty-file">
             <h3>ยังไม่ได้เปิดต้นฉบับ</h3>
-            <p class="muted">ปุ่มเปิดต้นฉบับจะโหลดไฟล์ตัวอย่างในหน้านี้เพื่อสาธิตขั้นตอนเริ่มต้น</p>
+            <p class="muted">เปิด «เดินย่านเก่าริมแม่น้ำ» เพื่อทดลองส่งต้นฉบับเข้า AI และดูข้อเสนอแก้ไข</p>
           </article>
           <div>
             <article class="box quiet">
@@ -447,6 +467,9 @@
             </article>
           </div>
         </div>
+        <footer class="next-step">
+          <button class="button" type="button" data-go-tab="references">ไปตรวจอ้างอิง</button>
+        </footer>
       </section>
 
       <section class="panel" data-panel="references" aria-labelledby="title-references" hidden>
@@ -455,6 +478,7 @@
             <h2 id="title-references" tabindex="-1">ผลตรวจอ้างอิง</h2>
             <p class="muted">ผลตรวจจำลอง 3 รายการ ตามคู่มือของสำนักพิมพ์ 1 รูปแบบ</p>
           </div>
+          <span class="tag">อยู่ในชุดแนะนำ</span>
         </header>
         <div class="reference-list">
           <article class="box">
@@ -477,6 +501,9 @@
             <p class="muted">อ้างในบทที่ 2 · ให้บรรณาธิการขอข้อมูลแหล่งที่มาจากผู้เขียนเพื่อเพิ่มในรายการท้ายเล่ม</p>
           </article>
         </div>
+        <footer class="next-step">
+          <button class="button" type="button" data-go-tab="export">ไปหน้าส่งออก Word</button>
+        </footer>
       </section>
 
       <section class="panel" data-panel="illustration" aria-labelledby="title-illustration" hidden>
@@ -485,7 +512,7 @@
             <h2 id="title-illustration" tabindex="-1">สร้างและฝังภาพประกอบด้วย AI</h2>
             <p class="muted">ทดลองจากต้นฉบับเล่มเดียวกัน แล้วเทียบตำแหน่งภาพในตัวอย่าง DOCX</p>
           </div>
-          <span class="tag">ส่วนเพิ่ม 50,000 บาทก่อน VAT</span>
+          <span class="upgrade-badge">ส่วนเพิ่ม 50,000 บาทก่อน VAT</span>
         </header>
         <div class="illustration-toolbar">
           <div class="tools" role="group" aria-label="กรณีที่ต้องการสาธิต">
@@ -499,7 +526,11 @@
           <a class="button" id="download-illustration-marked" href="siamclmt-demo-docx-with-mark.docx" download="siamclmt-demo-docx-with-mark.docx">ดาวน์โหลด DOCX แบบมี Mark</a>
           <a class="button" id="download-illustration-automatic" href="siamclmt-demo-docx-without-mark.docx" download="siamclmt-demo-docx-without-mark.docx">ดาวน์โหลด DOCX แบบไม่มี Mark</a>
         </div>
-        <div class="document-comparison">
+        <div class="tools mobile-document-picker" role="group" aria-label="มุมมองตัวอย่าง DOCX บนมือถือ">
+          <button class="button" type="button" data-document-preview="before" aria-controls="illustration-before" aria-pressed="true">ก่อนฝังภาพ</button>
+          <button class="button" type="button" data-document-preview="after" aria-controls="illustration-result" aria-pressed="false">หลังฝังภาพ</button>
+        </div>
+        <div class="document-comparison" id="illustration-comparison" data-mobile-preview="before">
           <article class="docx-card" aria-labelledby="before-illustration-title">
             <header>
               <h3 id="before-illustration-title">ก่อนฝังภาพ</h3>
@@ -720,7 +751,6 @@
         [30000, "ดูผลตรวจแยกตามบท"],
         [35000, "ตรวจซ้ำเฉพาะบทที่ติดขัดและใช้ผลบทอื่นต่อได้"],
       ],
-      references: [[0, "ทั้งสองชุดตรวจลิงก์หรือ DOI และจัดรูปแบบอ้างอิงตามคู่มือเดียวกัน"]],
       export: [
         [25000, "เปิดฉบับสะอาดสำหรับส่งต่อ"],
         [40000, "รักษาโครงสร้างเอกสาร เช่น ตารางและเชิงอรรถ"],
@@ -744,7 +774,15 @@
       feedback.textContent = text;
     }
 
-    function showTab(tab) {
+    function showTab(tab, { updateUrl = true, focus = true } = {}) {
+      if (state.tab !== tab) {
+        byId("mode-preview-details").open = false;
+        if (updateUrl) {
+          const next = new URL(location.href);
+          next.hash = tab === "workspace" ? "" : tab;
+          history.pushState(null, "", next);
+        }
+      }
       state.tab = tab;
       for (const section of sections) section.hidden = section.dataset.panel !== tab;
       for (const button of navigation) {
@@ -754,30 +792,26 @@
       showComparison();
       if (tab === "illustration") renderIllustration();
       byId("feedback").hidden = true;
-      byId("title-" + tab).focus({ preventScroll: true });
+      if (focus) {
+        const nav = document.querySelector(".navigation");
+        if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
+        byId("title-" + tab).focus({ preventScroll: true });
+      }
     }
 
     function showComparison() {
       const isIllustration = state.tab === "illustration";
-      byId("mode-preview").hidden = isIllustration;
       byId("tier-picker").hidden = isIllustration;
-      if (isIllustration) return;
       const items = comparison[state.tab];
-      const shared = items[0][0] === 0;
+      byId("mode-preview").hidden = !items;
+      if (!items) return;
       const max = state.mode === "max";
-      byId("mode-preview").classList.toggle("is-shared", shared);
-      byId("show-upgrades").hidden = shared;
-      byId("mode-preview-title").textContent = shared
-        ? "ฟีเจอร์อ้างอิงในชุดแนะนำ"
-        : max ? "กรอบม่วงคือฟีเจอร์ส่วนเพิ่ม" : "ฟีเจอร์ส่วนเพิ่มที่ลองได้ในหน้านี้";
+      byId("mode-preview-title").textContent = (max ? "กำลังแสดงส่วนเพิ่ม" : "ส่วนเพิ่มในหน้านี้") + " · " + items.length + " รายการ";
       const lines = items.map(([price, benefit]) => {
         const line = document.createElement("li");
-        if (price) {
-          const label = document.createElement("strong");
-          label.textContent = "+" + format.format(price) + " บาท";
-          line.append(label, " · ");
-        }
-        line.append(benefit);
+        const label = document.createElement("strong");
+        label.textContent = "+" + format.format(price) + " บาท";
+        line.append(label, " · ", benefit);
         return line;
       });
       byId("mode-preview-list").replaceChildren(...lines);
@@ -1144,6 +1178,23 @@
     for (const button of navigation) {
       button.addEventListener("click", () => showTab(button.dataset.tab));
     }
+    for (const button of document.querySelectorAll("[data-go-tab]")) {
+      button.addEventListener("click", () => showTab(button.dataset.goTab));
+    }
+
+    function routeFromHash() {
+      const tab = location.hash.slice(1);
+      return navigation.some((button) => button.dataset.tab === tab) ? tab : "workspace";
+    }
+
+    function restoreRoute() {
+      const tab = routeFromHash();
+      if (tab !== state.tab) showTab(tab, { updateUrl: false });
+    }
+
+    window.addEventListener("popstate", restoreRoute);
+    window.addEventListener("hashchange", restoreRoute);
+
     function setMode(mode) {
       if (state.mode === mode) return;
       state.mode = mode;
@@ -1163,9 +1214,21 @@
       button.addEventListener("click", () => setMode(button.dataset.modeChoice));
     }
     byId("show-upgrades").addEventListener("click", () => {
+      byId("mode-preview-details").open = false;
       setMode("max");
       byId("title-" + state.tab).focus({ preventScroll: true });
     });
+
+    const documentPicker = Array.from(document.querySelectorAll("[data-document-preview]"));
+    function showMobileDocument(view) {
+      byId("illustration-comparison").dataset.mobilePreview = view;
+      for (const button of documentPicker) {
+        button.setAttribute("aria-pressed", String(button.dataset.documentPreview === view));
+      }
+    }
+    for (const button of documentPicker) {
+      button.addEventListener("click", () => showMobileDocument(button.dataset.documentPreview));
+    }
 
     const scenarioButtons = Array.from(document.querySelectorAll("[data-image-scenario]"));
     for (const button of scenarioButtons) {
@@ -1176,25 +1239,28 @@
         }
         byId("feedback").hidden = true;
         renderIllustration();
+        showMobileDocument(illustration.completed.has(illustration.scenario) ? "after" : "before");
       });
     }
     byId("run-illustration").addEventListener("click", () => {
       illustration.completed.add(illustration.scenario);
       renderIllustration();
+      showMobileDocument("after");
       const count = illustrationScenarios[illustration.scenario].positions.length;
       announce("ตัวอย่าง DOCX ฝังภาพแล้ว " + count + " จุด");
       if (matchMedia("(max-width: 43rem)").matches) {
-        const result = byId("illustration-result");
-        result.focus({ preventScroll: true });
-        result.scrollIntoView({ block: "start" });
+        const afterChoice = documentPicker.find((button) => button.dataset.documentPreview === "after");
+        afterChoice.focus({ preventScroll: true });
+        afterChoice.scrollIntoView({ block: "nearest" });
       }
     });
 
     byId("load-file").addEventListener("click", () => {
       byId("file-preview").hidden = false;
       byId("empty-file").hidden = true;
-      byId("load-file").disabled = true;
+      byId("load-file").hidden = true;
       byId("run").disabled = false;
+      byId("run").hidden = false;
       byId("run").focus();
       announce("เปิดต้นฉบับตัวอย่างแล้ว");
     });
@@ -1313,8 +1379,7 @@
     renderExport();
     renderRules();
     renderApproval();
-    if (location.hash === "#illustration") showTab("illustration");
-    else showComparison();
+    showTab(routeFromHash(), { updateUrl: false, focus: false });
   </script>
 </body>
 </html>
