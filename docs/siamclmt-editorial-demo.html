@@ -482,8 +482,13 @@
       .registry-next { grid-column: 1 / -1; padding-bottom: .2rem; }
     }
     @media (max-width: 43rem) {
+      :root { --mobile-menu-top: 3.8rem; scroll-padding-block-start: var(--mobile-menu-top); }
+      .masthead { position: sticky; inset-block-start: 0; z-index: 3; }
       .backoffice { display: block; padding-top: .75rem; }
-      .app-rail { display: none; position: static; margin-bottom: .65rem; }
+      .app-rail {
+        display: none; position: fixed; inset: var(--mobile-menu-top) .75rem auto; z-index: 2;
+        max-block-size: calc(100dvh - var(--mobile-menu-top) - .75rem); overflow: auto;
+      }
       .app-rail[data-menu-open] { display: block; }
       .masthead-brand, .masthead-meta { gap: .5rem; }
       .masthead-label, .masthead .demo-label { display: none; }
@@ -687,7 +692,7 @@
               <ul id="manuscript-toc"></ul>
             </nav>
             <div class="manuscript-highlight-controls" id="manuscript-highlight-controls" hidden>
-              <button class="button" type="button" id="toggle-manuscript-highlights" aria-controls="manuscript-reader">ซ่อนไฮไลต์</button>
+              <button class="button" type="button" id="toggle-manuscript-highlights" aria-controls="manuscript-reader" aria-describedby="manuscript-highlight-help">ซ่อนไฮไลต์</button>
               <p class="muted" id="manuscript-highlight-help">แตะข้อความที่ไฮไลต์เพื่อดูข้อเสนอ</p>
             </div>
             <div class="manuscript-reader" id="manuscript-reader"></div>
@@ -709,7 +714,6 @@
               <div class="workspace-quick">
                 <h3>งานของเล่มนี้</h3>
                 <p class="muted" id="workspace-next-task"></p>
-                <button class="button space" type="button" data-go-tab="registry">กลับทะเบียนต้นฉบับ</button>
               </div>
               <article class="box upgrade-zone" data-max>
                 <span class="upgrade-badge">ประวัติ 20,000 บาท</span>
@@ -1409,7 +1413,9 @@
       const checked = state.manuscript === "checked";
       const shown = checked && state.manuscriptHighlights;
       byId("manuscript-highlight-controls").hidden = !checked;
-      byId("manuscript-highlight-help").hidden = !shown;
+      byId("manuscript-highlight-help").textContent = shown
+        ? "พบข้อเสนอ " + changes.length + " รายการในเล่มนี้ แตะข้อความที่ไฮไลต์เพื่อดูข้อเสนอ"
+        : "ซ่อนไฮไลต์อยู่ กดแสดงไฮไลต์เพื่อดูข้อเสนอในต้นฉบับ";
       byId("toggle-manuscript-highlights").textContent = shown ? "ซ่อนไฮไลต์" : "แสดงไฮไลต์";
       byId("manuscript-reader").toggleAttribute("data-hide-highlights", !state.manuscriptHighlights);
       for (const change of changes) {
@@ -1455,7 +1461,7 @@
       byId("run").disabled = !opened;
       byId("run").hidden = !opened;
       byId("manuscript-status").textContent = state.manuscript === "checked" ? "มีผลตรวจจำลองแล้ว" : "พร้อมส่งตรวจ";
-      byId("run").textContent = state.manuscript === "checked" ? "เปิดผลตรวจจำลอง" : "แสดงผลตรวจจำลอง";
+      byId("run").textContent = state.manuscript === "checked" ? "ดูรายการแก้ไข" : "แสดงผลตรวจจำลอง";
       renderManuscriptHighlights();
       loadVisibleManuscriptImages();
     }
@@ -2117,8 +2123,15 @@
       byId("rail-toggle").setAttribute("aria-label", open ? "ปิดเมนู" : "เปิดเมนู");
     }
 
-    byId("rail-toggle").addEventListener("click", () => {
-      setRailOpen(byId("rail-toggle").getAttribute("aria-expanded") !== "true");
+    byId("rail-toggle").addEventListener("click", (event) => {
+      const open = event.currentTarget.getAttribute("aria-expanded") !== "true";
+      setRailOpen(open);
+      if (open) byId("app-rail").querySelector('[aria-current="page"]').focus();
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      const rail = byId("app-rail");
+      if (!event.target.closest("#app-rail, #rail-toggle") && rail.hasAttribute("data-menu-open")) setRailOpen(false);
     });
 
     byId("app-rail").addEventListener("keydown", (event) => {
@@ -2287,9 +2300,17 @@
       announce("เปิดต้นฉบับตัวอย่างแล้ว");
     });
     byId("run").addEventListener("click", () => {
+      if (state.manuscript === "checked") {
+        showTab("review");
+        return;
+      }
       state.manuscript = "checked";
+      state.manuscriptHighlights = true;
       writeDraft();
-      showTab("review");
+      const chapter = byId("manuscript-reader").querySelector("section:not([hidden])");
+      if (!chapter.querySelector(".manuscript-suggestion")) openManuscriptTarget(byId(manuscript[0].id));
+      byId("manuscript-highlight-controls").scrollIntoView({ block: "start" });
+      byId("toggle-manuscript-highlights").focus({ preventScroll: true });
     });
     byId("reset-demo").addEventListener("click", () => {
       if (!confirm("เริ่มเดโมใหม่และล้างงานที่บันทึกในเบราว์เซอร์นี้?")) return;
