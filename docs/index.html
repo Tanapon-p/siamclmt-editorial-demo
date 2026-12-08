@@ -192,7 +192,7 @@
           </dl>
           <div class="payment" id="payment-plans" tabindex="-1">
             <h2>เปรียบเทียบแผนชำระ</h2>
-            <p class="muted">ยอดตามฟีเจอร์ที่เลือกก่อน VAT ปัดงวดปกติลงหลักร้อยและรวมส่วนต่างในงวดสุดท้าย</p>
+            <p class="muted">ยอดเปลี่ยนตามฟีเจอร์ที่เลือก หน่วยเป็นบาทก่อน VAT</p>
             <div class="plans">
               <article class="plan" aria-labelledby="plan-standard">
                 <header><h3 id="plan-standard">แผนเดิม</h3><p>40% + 4 งวด</p></header>
@@ -208,8 +208,8 @@
                 <dl>
                   <div><dt>ชำระเมื่อเริ่มงาน</dt><dd><strong id="initial-monthly">105,000</strong></dd></div>
                   <div><dt>ยอดคงเหลือ</dt><dd id="remaining-monthly">245,000</dd></div>
-                  <div><dt>ชำระต่อ 1 งวด</dt><dd><strong id="installment-monthly">20,400</strong></dd></div>
-                  <div class="final-payment" id="final-monthly-row"><dt>งวดสุดท้าย</dt><dd id="final-monthly">20,600</dd></div>
+                  <div><dt>ชำระต่อ 1 งวด</dt><dd><strong id="installment-monthly">20,416</strong></dd></div>
+                  <div class="final-payment" id="final-monthly-row"><dt>งวดสุดท้าย</dt><dd id="final-monthly">20,424</dd></div>
                 </dl>
               </article>
             </div>
@@ -956,7 +956,7 @@
     function updatePlan(total, percent, count, ids) {
       const initial = Math.round(total * percent / 100);
       const remaining = total - initial;
-      const regular = Math.floor(remaining / (count * 100)) * 100;
+      const regular = Math.floor(remaining / count);
       const last = remaining - regular * (count - 1);
       field(ids.initial).textContent = format.format(initial);
       field(ids.remaining).textContent = format.format(remaining);
