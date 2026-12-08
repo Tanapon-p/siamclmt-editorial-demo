@@ -155,9 +155,18 @@
     .manuscript-reader h4 { font-size: 1.15rem; scroll-margin-block-start: 1rem; }
     .manuscript-body { display: grid; gap: .7rem; margin-top: .55rem; line-height: 1.85; }
     .manuscript-paragraph { white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin-block-start: 1rem; }
-    .manuscript-paragraph[data-highlight] {
+    .manuscript-reader:not([data-hide-highlights]) .manuscript-paragraph[data-highlight] {
       background: var(--wash); outline: 1px solid #9ab4dd; border-radius: .35rem; padding: .35rem .5rem;
     }
+    .manuscript-highlight-controls {
+      display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: center; margin-top: .7rem;
+    }
+    .manuscript-suggestion {
+      color: var(--amber); background: var(--amber-bg); font-weight: 700;
+      border-radius: .18rem; text-decoration-thickness: .09em;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
+    .manuscript-suggestion:hover { text-decoration-thickness: .15em; }
     .manuscript-figure { width: min(100%, 27rem); margin: 0; }
     .manuscript-figure img { display: block; max-width: 100%; height: auto; border-radius: .4rem; }
     .manuscript-figure figcaption { margin-top: .2rem; }
@@ -456,6 +465,10 @@
               <h4 id="manuscript-toc-title">สารบัญต้นฉบับ</h4>
               <ul id="manuscript-toc"></ul>
             </nav>
+            <div class="manuscript-highlight-controls" id="manuscript-highlight-controls" hidden>
+              <button class="button" type="button" id="toggle-manuscript-highlights" aria-controls="manuscript-reader">ซ่อนไฮไลต์</button>
+              <p class="muted" id="manuscript-highlight-help">แตะข้อความที่ไฮไลต์เพื่อดูข้อเสนอ</p>
+            </div>
             <div class="manuscript-reader" id="manuscript-reader"></div>
             <nav class="manuscript-nav" aria-label="อ่านบทก่อนหน้าหรือบทถัดไป">
               <a class="button" id="previous-chapter" hidden>บทก่อนหน้า</a>
@@ -935,12 +948,12 @@
     const changes = [
       {
         id: "spelling", category: "spelling", title: "สะกดชื่อสิ่งของ", chapter: "1", position: "ย่อหน้า 2",
-        kind: "พิสูจน์อักษร", original: "ตะกร้าหวายและตะเกียงโบราน", proposed: "ตะกร้าหวายและตะเกียงโบราณ",
+        kind: "พิสูจน์อักษร", original: "ตะกร้าหวายและตะเกียงโบราน", highlight: "โบราน", proposed: "ตะกร้าหวายและตะเกียงโบราณ",
         reason: "แก้คำสะกดให้ตรงกับรูปคำมาตรฐาน",
       },
       {
         id: "word", category: "house-style", title: "ใช้คำตามคู่มือสำนักพิมพ์", chapter: "1", position: "ย่อหน้า 3",
-        kind: "กฎสำนักพิมพ์", original: "เดินไปที่ท่าน้ำเพื่อขึ้นเรือ", proposed: "เดินไปที่ท่าเรือเพื่อขึ้นเรือ",
+        kind: "กฎสำนักพิมพ์", original: "เดินไปที่ท่าน้ำเพื่อขึ้นเรือ", highlight: "ท่าน้ำ", proposed: "เดินไปที่ท่าเรือเพื่อขึ้นเรือ",
         reason: "คู่มือให้ใช้คำว่า ท่าเรือ เมื่อกล่าวถึงจุดขึ้นลงเรือ",
       },
       {
@@ -950,7 +963,7 @@
       },
       {
         id: "spacing", category: "spacing", title: "แก้ช่วงเว้นวรรค", chapter: "2", position: "ย่อหน้า 4",
-        kind: "พิสูจน์อักษร", original: "ทางเดินริมแม่น้ำ  เปิดตลอดวัน", proposed: "ทางเดินริมแม่น้ำเปิดตลอดวัน",
+        kind: "พิสูจน์อักษร", original: "ทางเดินริมแม่น้ำ  เปิดตลอดวัน", highlight: "ริมแม่น้ำ  เปิด", proposed: "ทางเดินริมแม่น้ำเปิดตลอดวัน",
         reason: "ลบช่องว่างเกินระหว่างประธานและกริยา",
       },
     ];
@@ -960,7 +973,7 @@
     const state = {
       mode: "phase", tab: "workspace", active: changes[0].id, preview: "track",
       approval: { phase: 0, max: 0 }, approvalLog: [], formattedReference: false,
-      manuscript: "closed", manuscriptAnchor: "", detailOpen: true,
+      manuscript: "closed", manuscriptAnchor: "", manuscriptHighlights: true, detailOpen: true,
     };
     const reference = {
       original: "คู่มือเส้นทางริมแม่น้ำ ทีมสำรวจ 2568",
@@ -1073,6 +1086,7 @@
         if (["open", "checked"].includes(draft.manuscript)) state.manuscript = draft.manuscript;
         if (draft.mode === "max") state.mode = "max";
         if (draft.preview === "clean") state.preview = "clean";
+        state.manuscriptHighlights = draft.manuscriptHighlights !== false;
         for (const change of changes) {
           const decision = draft.decisions?.[change.id];
           if (decision && ["accepted", "rejected"].includes(decision.status)
@@ -1209,11 +1223,38 @@
         localStorage.setItem(draftKey, JSON.stringify({
           formattedReference: state.formattedReference, manuscript: state.manuscript,
           mode: state.mode, preview: state.preview, decisions: Object.fromEntries(decisions),
+          manuscriptHighlights: state.manuscriptHighlights,
         }));
       } catch {
         // Keep the current demo usable when storage is unavailable.
       }
       renderWorkspace();
+    }
+
+    function renderManuscriptHighlights() {
+      const checked = state.manuscript === "checked";
+      const shown = checked && state.manuscriptHighlights;
+      byId("manuscript-highlight-controls").hidden = !checked;
+      byId("manuscript-highlight-help").hidden = !shown;
+      byId("toggle-manuscript-highlights").textContent = shown ? "ซ่อนไฮไลต์" : "แสดงไฮไลต์";
+      byId("manuscript-reader").toggleAttribute("data-hide-highlights", !state.manuscriptHighlights);
+      for (const change of changes) {
+        const paragraph = byId("manuscript-" + change.id);
+        if (!paragraph || Boolean(paragraph.firstElementChild) === shown) continue;
+        if (!shown) {
+          paragraph.textContent = change.original;
+          continue;
+        }
+        const fragment = change.highlight ?? change.original;
+        const start = change.original.indexOf(fragment);
+        if (start < 0) continue;
+        const link = document.createElement("a");
+        link.className = "manuscript-suggestion";
+        link.href = "#review-" + change.id;
+        link.textContent = fragment;
+        link.setAttribute("aria-label", "ดูข้อเสนอ " + change.title + " สำหรับ " + fragment);
+        paragraph.replaceChildren(change.original.slice(0, start), link, change.original.slice(start + fragment.length));
+      }
     }
 
     function renderWorkspace() {
@@ -1226,6 +1267,7 @@
       byId("demo-actions").hidden = !opened && !decisions.size && !state.formattedReference && state.mode === "phase" && state.preview === "track";
       byId("manuscript-status").textContent = state.manuscript === "checked" ? "มีผลตรวจจำลองแล้ว" : "พร้อมส่งตรวจ";
       byId("run").textContent = state.manuscript === "checked" ? "เปิดผลตรวจจำลอง" : "แสดงผลตรวจจำลอง";
+      renderManuscriptHighlights();
     }
 
     function renderMode() {
@@ -1382,6 +1424,13 @@
           && (state.mode === "phase" || ((chapter === "all" || chapter === change.chapter)
             && (kind === "all" || kind === change.kind)));
       });
+    }
+
+    function resetReviewFilters(status = "all") {
+      byId("query").value = "";
+      byId("filter-status").value = status;
+      byId("filter-chapter").value = "all";
+      byId("filter-kind").value = "all";
     }
 
     function makeChangeButton(change) {
@@ -1801,7 +1850,33 @@
       return target?.closest("[data-manuscript-section]") ? target : null;
     }
 
+    function getReviewTarget(hash) {
+      return hash.startsWith("#review-") ? changesById.get(hash.slice("#review-".length)) : undefined;
+    }
+
+    function openReviewTarget(change, { updateUrl = true } = {}) {
+      const hash = "#review-" + change.id;
+      if (updateUrl && location.hash !== hash) history.pushState(null, "", hash);
+      if (!visibleChanges().includes(change)) resetReviewFilters();
+      state.active = change.id;
+      state.detailOpen = true;
+      renderReview();
+      showTab("review", { updateUrl: false, focus: false });
+      if (mobileReview.matches) {
+        const button = activeReviewButton();
+        button.focus({ preventScroll: true });
+        button.parentElement.scrollIntoView({ block: "nearest" });
+      } else byId("change-title").focus();
+    }
+
     function restoreRoute() {
+      const change = getReviewTarget(location.hash);
+      if (change) {
+        if (state.tab !== "review" || state.active !== change.id || !state.detailOpen) {
+          openReviewTarget(change, { updateUrl: false });
+        }
+        return;
+      }
       const target = getManuscriptTarget(location.hash);
       if (target) {
         if (state.tab !== "workspace" || state.manuscript === "closed" || state.manuscriptAnchor !== target.id) {
@@ -1824,6 +1899,20 @@
         openManuscriptTarget(target);
       });
     }
+
+    byId("manuscript-reader").addEventListener("click", (event) => {
+      const link = event.target.closest("a.manuscript-suggestion");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const change = getReviewTarget(link.hash);
+      if (!change) return;
+      event.preventDefault();
+      openReviewTarget(change);
+    });
+
+    byId("toggle-manuscript-highlights").addEventListener("click", () => {
+      state.manuscriptHighlights = !state.manuscriptHighlights;
+      writeDraft();
+    });
 
     window.addEventListener("popstate", restoreRoute);
     window.addEventListener("hashchange", restoreRoute);
@@ -2080,10 +2169,7 @@
       byId("first-pending-reference").focus();
     });
     byId("review-pending").addEventListener("click", () => {
-      byId("query").value = "";
-      byId("filter-status").value = "pending";
-      byId("filter-chapter").value = "all";
-      byId("filter-kind").value = "all";
+      resetReviewFilters("pending");
       state.detailOpen = true;
       renderReview();
       showTab("review");
@@ -2121,7 +2207,9 @@
     renderRules();
     renderApproval();
     const initialTarget = getManuscriptTarget(location.hash);
+    const initialChange = getReviewTarget(location.hash);
     if (initialTarget) openManuscriptTarget(initialTarget, { updateUrl: false });
+    else if (initialChange) openReviewTarget(initialChange, { updateUrl: false });
     else showTab(routeFromHash(), { updateUrl: false, focus: false });
   </script>
 </body>
