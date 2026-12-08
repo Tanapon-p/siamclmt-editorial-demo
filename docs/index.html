@@ -192,7 +192,7 @@
           </dl>
           <div class="payment" id="payment-plans" tabindex="-1">
             <h2>เปรียบเทียบแผนชำระ</h2>
-            <p class="muted">ยอดเปลี่ยนตามฟีเจอร์ที่เลือก หน่วยเป็นบาทก่อน VAT</p>
+            <p class="muted">ยอดตามฟีเจอร์ที่เลือกก่อน VAT ปัดงวดปกติลงหลักร้อยและรวมส่วนต่างในงวดสุดท้าย</p>
             <div class="plans">
               <article class="plan" aria-labelledby="plan-standard">
                 <header><h3 id="plan-standard">แผนเดิม</h3><p>40% + 4 งวด</p></header>
@@ -208,8 +208,8 @@
                 <dl>
                   <div><dt>ชำระเมื่อเริ่มงาน</dt><dd><strong id="initial-monthly">105,000</strong></dd></div>
                   <div><dt>ยอดคงเหลือ</dt><dd id="remaining-monthly">245,000</dd></div>
-                  <div><dt>ชำระต่อ 1 งวด</dt><dd><strong id="installment-monthly">20,416</strong></dd></div>
-                  <div class="final-payment" id="final-monthly-row"><dt>งวดสุดท้าย</dt><dd id="final-monthly">20,424</dd></div>
+                  <div><dt>ชำระต่อ 1 งวด</dt><dd><strong id="installment-monthly">20,400</strong></dd></div>
+                  <div class="final-payment" id="final-monthly-row"><dt>งวดสุดท้าย</dt><dd id="final-monthly">20,600</dd></div>
                 </dl>
               </article>
             </div>
@@ -246,7 +246,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">รับ DOCX และจัดการเวอร์ชัน</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">49,359</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">49,300</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-upload">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="upload" aria-labelledby="label-upload" aria-describedby="status-upload" checked></label></td>
@@ -258,7 +258,7 @@
                   <p class="example" id="example-upload"><strong>ตัวอย่าง</strong> ถ้าเลือกหนังสือวิชาการเป็นแบบแรก อาจกำหนดให้ Heading 1 คือหัวบท และหัวข้อ «เอกสารอ้างอิง» เป็นจุดเริ่มรายการท้ายเล่ม</p>
                 </details>
               </th>
-              <td class="price"><data value="27000">24,231</data><small class="item-state" id="status-upload"></small></td>
+              <td class="price"><data value="24200">24,200</data><small class="item-state" id="status-upload"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload" id="item-latest">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="latest" aria-labelledby="label-latest" aria-describedby="status-latest needs-latest" checked></label></td>
@@ -270,7 +270,7 @@
                 </details>
                 <p class="dependency" id="needs-latest" hidden></p>
               </th>
-              <td class="price"><data value="17000">15,256</data><small class="item-state" id="status-latest"></small></td>
+              <td class="price"><data value="15200">15,200</data><small class="item-state" id="status-latest"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload" id="item-associate">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="associate" aria-labelledby="label-associate" aria-describedby="status-associate needs-associate" checked></label></td>
@@ -282,7 +282,7 @@
                 </details>
                 <p class="dependency" id="needs-associate" hidden></p>
               </th>
-              <td class="price"><data value="11000">9,872</data><small class="item-state" id="status-associate"></small></td>
+              <td class="price"><data value="9900">9,900</data><small class="item-state" id="status-associate"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="upload" id="item-extra-template">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="extra-template" aria-labelledby="label-extra-template" aria-describedby="status-extra-template needs-extra-template"></label></td>
@@ -327,7 +327,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">กฎสำนักพิมพ์และคลังคำ</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">22,436</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">22,500</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-one-rulebook">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="one-rulebook" aria-labelledby="label-one-rulebook" aria-describedby="status-one-rulebook" checked></label></td>
@@ -338,7 +338,7 @@
                   <p class="detail" id="describe-one-rulebook">นำคู่มือสำนักพิมพ์มาจัดเป็นชุดเดียวสำหรับการตรวจ เช่น หลักใช้ตัวเลข คำย่อ และการเขียนชื่อบท เพื่อให้ทุกเล่มใช้เกณฑ์เดียวกัน</p>
                 </details>
               </th>
-              <td class="price"><data value="10000">8,974</data><small class="item-state" id="status-one-rulebook"></small></td>
+              <td class="price"><data value="9000">9,000</data><small class="item-state" id="status-one-rulebook"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-edit-words">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="edit-words" aria-labelledby="label-edit-words" aria-describedby="status-edit-words" checked></label></td>
@@ -350,7 +350,7 @@
                   <p class="example" id="example-edit-words"><strong>ตัวอย่าง</strong> ตั้งให้เสนอคำว่า «ท่าเรือ» เมื่อพบ «ท่าน้ำ» ในบริบทจุดขึ้นเรือ</p>
                 </details>
               </th>
-              <td class="price"><data value="10000">8,975</data><small class="item-state" id="status-edit-words"></small></td>
+              <td class="price"><data value="9000">9,000</data><small class="item-state" id="status-edit-words"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="edit-words" id="item-word-exceptions">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="word-exceptions" aria-labelledby="label-word-exceptions" aria-describedby="status-word-exceptions needs-word-exceptions" checked></label></td>
@@ -362,7 +362,7 @@
                 </details>
                 <p class="dependency" id="needs-word-exceptions" hidden></p>
               </th>
-              <td class="price"><data value="5000">4,487</data><small class="item-state" id="status-word-exceptions"></small></td>
+              <td class="price"><data value="4500">4,500</data><small class="item-state" id="status-word-exceptions"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="one-rulebook" id="item-extra-rulebook">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="extra-rulebook" aria-labelledby="label-extra-rulebook" aria-describedby="status-extra-rulebook needs-extra-rulebook"></label></td>
@@ -392,7 +392,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">AI พิสูจน์อักษรและตรวจบรรณาธิการ</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">49,359</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">49,300</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload one-rulebook" id="item-ai-check">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-check" aria-labelledby="label-ai-check" aria-describedby="status-ai-check needs-ai-check" checked></label></td>
@@ -405,7 +405,7 @@
                 </details>
                 <p class="dependency" id="needs-ai-check" hidden></p>
               </th>
-              <td class="price"><data value="30000">26,923</data><small class="item-state" id="status-ai-check"></small></td>
+              <td class="price"><data value="26900">26,900</data><small class="item-state" id="status-ai-check"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="ai-check" id="item-ai-finding">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-finding" aria-labelledby="label-ai-finding" aria-describedby="status-ai-finding needs-ai-finding" checked></label></td>
@@ -418,7 +418,7 @@
                 </details>
                 <p class="dependency" id="needs-ai-finding" hidden></p>
               </th>
-              <td class="price"><data value="17000">15,256</data><small class="item-state" id="status-ai-finding"></small></td>
+              <td class="price"><data value="15200">15,200</data><small class="item-state" id="status-ai-finding"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="ai-check" id="item-ai-progress">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-progress" aria-labelledby="label-ai-progress" aria-describedby="status-ai-progress needs-ai-progress" checked></label></td>
@@ -430,7 +430,7 @@
                 </details>
                 <p class="dependency" id="needs-ai-progress" hidden></p>
               </th>
-              <td class="price"><data value="8000">7,180</data><small class="item-state" id="status-ai-progress"></small></td>
+              <td class="price"><data value="7200">7,200</data><small class="item-state" id="status-ai-progress"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="ai-progress" id="item-chapter-progress">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="chapter-progress" aria-labelledby="label-chapter-progress" aria-describedby="status-chapter-progress needs-chapter-progress"></label></td>
@@ -504,7 +504,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">ตรวจและจัดรูปแบบอ้างอิง</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">40,384</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">40,500</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload" id="item-match-reference">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="match-reference" aria-labelledby="label-match-reference" aria-describedby="status-match-reference needs-match-reference" checked></label></td>
@@ -517,7 +517,7 @@
                 </details>
                 <p class="dependency" id="needs-match-reference" hidden></p>
               </th>
-              <td class="price"><data value="15000">13,461</data><small class="item-state" id="status-match-reference"></small></td>
+              <td class="price"><data value="13500">13,500</data><small class="item-state" id="status-match-reference"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-verify-link">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="verify-link" aria-labelledby="label-verify-link" aria-describedby="status-verify-link" checked></label></td>
@@ -529,7 +529,7 @@
                   <p class="example" id="example-verify-link"><strong>ตัวอย่าง</strong> เดโมขึ้น «รอตรวจลิงก์» เมื่อเปิดแหล่งข้อมูลไม่ได้ ให้บรรณาธิการตรวจต้นทางต่อ</p>
                 </details>
               </th>
-              <td class="price"><data value="15000">13,462</data><small class="item-state" id="status-verify-link"></small></td>
+              <td class="price"><data value="13500">13,500</data><small class="item-state" id="status-verify-link"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload" id="item-reference-format">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="reference-format" aria-labelledby="label-reference-format" aria-describedby="status-reference-format needs-reference-format" checked></label></td>
@@ -542,13 +542,13 @@
                 </details>
                 <p class="dependency" id="needs-reference-format" hidden></p>
               </th>
-              <td class="price"><data value="15000">13,461</data><small class="item-state" id="status-reference-format"></small></td>
+              <td class="price"><data value="13500">13,500</data><small class="item-state" id="status-reference-format"></small></td>
             </tr>
           </tbody>
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">หน้าจอจัดการข้อเสนอแก้ไข</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">44,872</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">44,800</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="ai-finding" id="item-change-list">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="change-list" aria-labelledby="label-change-list" aria-describedby="status-change-list needs-change-list" checked></label></td>
@@ -561,7 +561,7 @@
                 </details>
                 <p class="dependency" id="needs-change-list" hidden></p>
               </th>
-              <td class="price"><data value="18000">16,154</data><small class="item-state" id="status-change-list"></small></td>
+              <td class="price"><data value="16100">16,100</data><small class="item-state" id="status-change-list"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="change-list" id="item-filter-changes">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="filter-changes" aria-labelledby="label-filter-changes" aria-describedby="status-filter-changes needs-filter-changes" checked></label></td>
@@ -574,7 +574,7 @@
                 </details>
                 <p class="dependency" id="needs-filter-changes" hidden></p>
               </th>
-              <td class="price"><data value="12000">10,770</data><small class="item-state" id="status-filter-changes"></small></td>
+              <td class="price"><data value="10800">10,800</data><small class="item-state" id="status-filter-changes"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="change-list" id="item-decide-change">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="decide-change" aria-labelledby="label-decide-change" aria-describedby="status-decide-change needs-decide-change" checked></label></td>
@@ -587,7 +587,7 @@
                 </details>
                 <p class="dependency" id="needs-decide-change" hidden></p>
               </th>
-              <td class="price"><data value="20000">17,948</data><small class="item-state" id="status-decide-change"></small></td>
+              <td class="price"><data value="17900">17,900</data><small class="item-state" id="status-decide-change"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="change-list" id="item-filter-by-chapter">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="filter-by-chapter" aria-labelledby="label-filter-by-chapter" aria-describedby="status-filter-by-chapter needs-filter-by-chapter"></label></td>
@@ -618,7 +618,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">ส่งออก DOCX และ Track Changes</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">85,257</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">85,200</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="upload" id="item-export-docx">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="export-docx" aria-labelledby="label-export-docx" aria-describedby="status-export-docx needs-export-docx" checked></label></td>
@@ -631,7 +631,7 @@
                 </details>
                 <p class="dependency" id="needs-export-docx" hidden></p>
               </th>
-              <td class="price"><data value="18000">16,154</data><small class="item-state" id="status-export-docx"></small></td>
+              <td class="price"><data value="16100">16,100</data><small class="item-state" id="status-export-docx"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="export-docx ai-finding" id="item-word-markup">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="word-markup" aria-labelledby="label-word-markup" aria-describedby="status-word-markup needs-word-markup" checked></label></td>
@@ -644,7 +644,7 @@
                 </details>
                 <p class="dependency" id="needs-word-markup" hidden></p>
               </th>
-              <td class="price"><data value="32000">28,718</data><small class="item-state" id="status-word-markup"></small></td>
+              <td class="price"><data value="28700">28,700</data><small class="item-state" id="status-word-markup"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="word-markup decide-change" id="item-export-decisions">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="export-decisions" aria-labelledby="label-export-decisions" aria-describedby="status-export-decisions needs-export-decisions" checked></label></td>
@@ -657,7 +657,7 @@
                 </details>
                 <p class="dependency" id="needs-export-decisions" hidden></p>
               </th>
-              <td class="price"><data value="15000">13,462</data><small class="item-state" id="status-export-decisions"></small></td>
+              <td class="price"><data value="13500">13,500</data><small class="item-state" id="status-export-decisions"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="export-docx export-decisions" id="item-clean-copy">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="clean-copy" aria-labelledby="label-clean-copy" aria-describedby="status-clean-copy needs-clean-copy" checked></label></td>
@@ -683,13 +683,13 @@
                 </details>
                 <p class="dependency" id="needs-preserve-layout" hidden></p>
               </th>
-              <td class="price"><data value="30000">26,923</data><small class="item-state" id="status-preserve-layout"></small></td>
+              <td class="price"><data value="26900">26,900</data><small class="item-state" id="status-preserve-layout"></small></td>
             </tr>
           </tbody>
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">บัญชีและสิทธิผู้ใช้</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">17,948</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">18,000</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-fixed-roles">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="fixed-roles" aria-labelledby="label-fixed-roles" aria-describedby="status-fixed-roles" checked></label></td>
@@ -700,7 +700,7 @@
                   <p class="detail" id="describe-fixed-roles">มีสิทธิใช้งานสองบทบาทที่กำหนดไว้ ผู้ดูแลจัดการบัญชี ส่วนบรรณาธิการเปิดต้นฉบับ ส่งตรวจ และจัดการผลการตรวจ</p>
                 </details>
               </th>
-              <td class="price"><data value="12000">10,769</data><small class="item-state" id="status-fixed-roles"></small></td>
+              <td class="price"><data value="10800">10,800</data><small class="item-state" id="status-fixed-roles"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="fixed-roles" id="item-account-admin">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="account-admin" aria-labelledby="label-account-admin" aria-describedby="status-account-admin needs-account-admin" checked></label></td>
@@ -712,7 +712,7 @@
                 </details>
                 <p class="dependency" id="needs-account-admin" hidden></p>
               </th>
-              <td class="price"><data value="8000">7,179</data><small class="item-state" id="status-account-admin"></small></td>
+              <td class="price"><data value="7200">7,200</data><small class="item-state" id="status-account-admin"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="fixed-roles" id="item-approver-role">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="approver-role" aria-labelledby="label-approver-role" aria-describedby="status-approver-role needs-approver-role"></label></td>
@@ -742,7 +742,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">พื้นที่ทำงานรายเล่ม</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">8,975</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">9,000</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-registry">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="registry" aria-labelledby="label-registry" aria-describedby="status-registry" checked></label></td>
@@ -753,7 +753,7 @@
                   <p class="detail" id="describe-registry">รวมชื่อหนังสือที่กำลังทำและสถานะล่าสุดของแต่ละเล่มในหน้ารายการ ทีมเปิดหน้าเดียวเพื่อดูภาพรวมว่างานแต่ละเล่มอยู่ช่วงไหน</p>
                 </details>
               </th>
-              <td class="price"><data value="6000">5,385</data><small class="item-state" id="status-registry"></small></td>
+              <td class="price"><data value="5400">5,400</data><small class="item-state" id="status-registry"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="registry latest" id="item-workspace-links">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="workspace-links" aria-labelledby="label-workspace-links" aria-describedby="status-workspace-links needs-workspace-links" checked></label></td>
@@ -765,7 +765,7 @@
                 </details>
                 <p class="dependency" id="needs-workspace-links" hidden></p>
               </th>
-              <td class="price"><data value="4000">3,590</data><small class="item-state" id="status-workspace-links"></small></td>
+              <td class="price"><data value="3600">3,600</data><small class="item-state" id="status-workspace-links"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="registry" id="item-workspace-filter">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="workspace-filter" aria-labelledby="label-workspace-filter" aria-describedby="status-workspace-filter needs-workspace-filter"></label></td>
@@ -796,7 +796,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">การอนุมัติและส่งต่องาน</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">4,487</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">4,500</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-mark-ready">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="mark-ready" aria-labelledby="label-mark-ready" aria-describedby="status-mark-ready" checked></label></td>
@@ -807,7 +807,7 @@
                   <p class="detail" id="describe-mark-ready">เมื่อทวนข้อเสนอเสร็จ บรรณาธิการกดยืนยันในขั้นเดียวว่าเล่มพร้อมส่งต่อ สถานะนี้ใช้บอกจบงานตรวจของเล่ม</p>
                 </details>
               </th>
-              <td class="price"><data value="3000">2,692</data><small class="item-state" id="status-mark-ready"></small></td>
+              <td class="price"><data value="2700">2,700</data><small class="item-state" id="status-mark-ready"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="mark-ready registry" id="item-approval-status">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="approval-status" aria-labelledby="label-approval-status" aria-describedby="status-approval-status needs-approval-status" checked></label></td>
@@ -819,7 +819,7 @@
                 </details>
                 <p class="dependency" id="needs-approval-status" hidden></p>
               </th>
-              <td class="price"><data value="2000">1,795</data><small class="item-state" id="status-approval-status"></small></td>
+              <td class="price"><data value="1800">1,800</data><small class="item-state" id="status-approval-status"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="mark-ready approver-role" id="item-two-step">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="two-step" aria-labelledby="label-two-step" aria-describedby="status-two-step needs-two-step"></label></td>
@@ -850,7 +850,7 @@
           <tbody data-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">ติดตั้งและความปลอดภัยพื้นฐาน</th>
-              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">26,923</td>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">26,900</td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" id="item-install">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="install" aria-labelledby="label-install" aria-describedby="status-install" checked></label></td>
@@ -861,7 +861,7 @@
                   <p class="detail" id="describe-install">ติดตั้งและตั้งค่าเว็บภายในหนึ่งสภาพแวดล้อม เพื่อให้ทีมมีจุดเข้าใช้งานร่วมกันสำหรับรับต้นฉบับ ตรวจ และทบทวน</p>
                 </details>
               </th>
-              <td class="price"><data value="18000">16,154</data><small class="item-state" id="status-install"></small></td>
+              <td class="price"><data value="16100">16,100</data><small class="item-state" id="status-install"></small></td>
             </tr>
             <tr data-item data-kind="พื้นฐาน" data-selection="included" data-selected="true" data-needs="install" id="item-deployment-check">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="deployment-check" aria-labelledby="label-deployment-check" aria-describedby="status-deployment-check needs-deployment-check" checked></label></td>
@@ -873,7 +873,7 @@
                 </details>
                 <p class="dependency" id="needs-deployment-check" hidden></p>
               </th>
-              <td class="price"><data value="12000">10,769</data><small class="item-state" id="status-deployment-check"></small></td>
+              <td class="price"><data value="10800">10,800</data><small class="item-state" id="status-deployment-check"></small></td>
             </tr>
             <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="install" id="item-ops-log">
               <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ops-log" aria-labelledby="label-ops-log" aria-describedby="status-ops-log needs-ops-log"></label></td>
@@ -950,15 +950,13 @@
     }));
     const items = groups.flatMap(({ items }) => items);
     const byId = new Map(items.map((item) => [item.checkbox.id, item]));
-    const baseListTotal = items.reduce((sum, item) => sum + (item.extra ? 0 : Number(item.amount.value)), 0);
-    const recommendedTotal = 350000;
-    const packagePrice = (baseListAmount) => Math.round(baseListAmount * recommendedTotal / baseListTotal);
+    const recommendedTotal = items.reduce((sum, item) => sum + (item.extra ? 0 : Number(item.amount.value)), 0);
     let activeFilter = "all";
 
     function updatePlan(total, percent, count, ids) {
       const initial = Math.round(total * percent / 100);
       const remaining = total - initial;
-      const regular = Math.floor(remaining / count);
+      const regular = Math.floor(remaining / (count * 100)) * 100;
       const last = remaining - regular * (count - 1);
       field(ids.initial).textContent = format.format(initial);
       field(ids.remaining).textContent = format.format(remaining);
@@ -986,7 +984,6 @@
 
     function update(announce = false) {
       let total = 0;
-      let selectedBase = 0;
       let count = 0;
       let added = 0;
       let removed = 0;
@@ -996,12 +993,7 @@
         let groupTotal = 0;
         for (const item of members) {
           const selected = item.checkbox.checked;
-          const listPrice = Number(item.amount.value);
-          const before = packagePrice(selectedBase);
-          if (selected && !item.extra) selectedBase += listPrice;
-          const price = item.extra ? listPrice
-            : selected ? packagePrice(selectedBase) - before
-            : packagePrice(selectedBase + listPrice) - before;
+          const price = Number(item.amount.value);
           const selection = item.extra ? (selected ? "added" : "optional") : (selected ? "included" : "removed");
           item.row.dataset.selected = String(selected);
           item.row.dataset.selection = selection;
