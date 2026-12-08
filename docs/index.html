@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SiamClmt | เลือกฟีเจอร์และราคาเว็บภายใน</title>
+  <style>
+    :root {
+      --page: #f2f5f9; --paper: #fff; --ink: #15243a; --muted: #455770;
+      --line: #d8e1eb; --accent: #2350a3; --navy: #182c4a; --wash: #f1f6fe;
+      --purple: #57368c; --purple-wash: #f3ebfc; --warning: #684714;
+      font: 100%/1.55 system-ui, "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif;
+      background: var(--page); color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p, dl, dd { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    ::selection { background: #c8dcff; color: #132d59; }
+    .wrap { width: min(78rem, calc(100% - 5rem)); margin-inline: auto; }
+    .masthead { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .masthead .wrap { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .wordmark { font-size: 1.22rem; font-weight: 750; letter-spacing: -.035em; }
+    .masthead a { font-size: .875rem; font-weight: 650; padding-block: .55rem; }
+    main.wrap { padding-block: 2.3rem 2.8rem; }
+    .intro { margin-bottom: 1.05rem; }
+    h1 { font-size: 2.35rem; line-height: 1.26; font-weight: 730; letter-spacing: -.025em; }
+    .intro p { margin-top: .45rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .85rem; }
+    .button {
+      min-height: 2.65rem; padding: .43rem .75rem; border: 1px solid #b9cbe4; border-radius: .44rem;
+      color: var(--ink); background: var(--paper); font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer;
+    }
+    .button:hover { border-color: #8dadd9; background: var(--wash); color: var(--accent); }
+    .proposal {
+      display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem;
+      grid-template-areas: "features summary"; gap: 1.3rem; align-items: start;
+    }
+    .features { grid-area: features; min-width: 0; }
+    .table-frame { background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+    .feature-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+    .check-col { width: 3.1rem; }
+    .price-col { width: 8.5rem; }
+    .feature-table th, .feature-table td { border-bottom: 1px solid var(--line); }
+    thead th { background: #e7eef8; text-align: start; font-size: .84rem; }
+    thead .description { padding-block: .55rem; }
+    .group-heading th, .group-heading td {
+      border-top: 1px solid #becde0; background: #f0f4fa; padding-block: .58rem;
+    }
+    .group-heading th { padding-inline: .8rem; text-align: start; color: var(--ink); font-size: .92rem; }
+    .group-heading .price { color: var(--muted); font-size: .84rem; }
+    .group-subtotal::before { content: "เลือก "; font-weight: 450; }
+    .check-cell { text-align: center; vertical-align: middle; padding: .16rem 0; }
+    .check-hit { display: inline-grid; place-items: center; min-width: 2.65rem; min-height: 2.65rem; cursor: pointer; }
+    input[type="checkbox"] { width: 1.12rem; height: 1.12rem; margin: 0; cursor: pointer; accent-color: var(--accent); }
+    .description { padding: .53rem .65rem .53rem 0; text-align: start; font-weight: 400; }
+    .item-title { cursor: pointer; font-weight: 680; font-size: .91rem; }
+    .detail, .example { color: var(--muted); font-size: .84rem; line-height: 1.55; margin-top: .16rem; max-width: 74ch; }
+    .example { font-size: .79rem; margin-top: .25rem; color: #434e69; }
+    .example strong { color: var(--accent); font-weight: 670; margin-inline-end: .18rem; }
+    .price { padding-inline-end: 1rem; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 650; font-size: .91rem; }
+    .price data { display: inline-block; }
+    [data-item]:hover, [data-item]:focus-within { background: var(--wash); }
+    [data-kind="ส่วนเพิ่ม"] .price { color: var(--purple); }
+    [data-kind="ส่วนเพิ่ม"] .item-title::after {
+      content: "ส่วนเพิ่ม"; display: inline-block; margin-inline-start: .35rem;
+      padding: .05rem .34rem; background: var(--purple-wash); color: var(--purple);
+      border-radius: .23rem; font-size: .69rem; font-weight: 650; white-space: nowrap;
+    }
+    .dependency { margin-top: .24rem; font-size: .75rem; color: var(--warning); }
+    .dependency a { color: inherit; }
+    .summary {
+      grid-area: summary; position: sticky; top: .8rem; padding: 1.1rem 1.15rem;
+      color: white; background: var(--navy); border-radius: .75rem;
+    }
+    .summary h2 { font-size: .97rem; font-weight: 660; }
+    .total { display: flex; align-items: baseline; gap: .35rem; margin: .25rem 0; }
+    #total { font-variant-numeric: tabular-nums; font-size: 2.4rem; line-height: 1.15; font-weight: 730; letter-spacing: -.035em; }
+    .summary p, .summary dl { font-size: .81rem; }
+    .summary .subtle, .summary dt { color: #d7e4fa; }
+    .summary dl { margin-top: .7rem; border-top: 1px solid #506583; padding-top: .62rem; }
+    .summary dl div { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
+    .summary dl div + div { margin-top: .3rem; }
+    .summary dd { white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .summary .warning { margin-top: .6rem; color: #ffdc96; }
+    .warning a { color: inherit; }
+    .scope-note { max-width: 85ch; margin-top: .75rem; color: var(--muted); font-size: .81rem; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    @media (max-width: 58rem) {
+      .wrap { width: calc(100% - 2.5rem); }
+      .proposal { grid-template-columns: minmax(0, 1fr) 15rem; gap: .8rem; }
+      .price-col { width: 7rem; }
+    }
+    @media (max-width: 44rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .masthead .wrap { min-height: 3.35rem; }
+      .masthead a { font-size: .77rem; }
+      h1 { font-size: 1.68rem; }
+      main.wrap { padding-block: 1.25rem 1.85rem; }
+      .intro p { font-size: .85rem; }
+      .proposal { grid-template-columns: minmax(0, 1fr); grid-template-areas: "summary" "features"; }
+      .summary { top: .35rem; z-index: 1; padding: .63rem .75rem; }
+      .summary-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .3rem; }
+      .summary h2 { font-size: .85rem; }
+      .total { grid-column: 2; grid-row: span 2; margin: 0; }
+      #total { font-size: 1.7rem; }
+      .summary p, .summary dl { font-size: .75rem; }
+      .summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .27rem .5rem; margin-top: .4rem; padding-top: .4rem; }
+      .summary dl div { flex-wrap: wrap; justify-content: start; gap: 0 .3rem; }
+      .summary dl div + div { margin-top: 0; }
+      .summary .warning { margin-top: .34rem; }
+      .check-col { width: 2.62rem; }
+      .price-col { width: 4.95rem; }
+      .price { padding-inline-end: .54rem; font-size: .82rem; }
+      .group-heading th { padding-inline-start: .65rem; font-size: .85rem; }
+      .group-heading .price { font-size: .74rem; }
+      .group-subtotal::before { content: none; }
+      .item-title { font-size: .86rem; }
+      .detail { font-size: .79rem; }
+      .example { font-size: .75rem; }
+      input[type="checkbox"], [data-item] { scroll-margin-top: 10rem; }
+    }
+    @media print {
+      :root, .masthead { background: white; }
+      .wrap { width: 100%; }
+      .actions, .check-cell, .masthead a { display: none; }
+      .proposal { display: block; }
+      .summary { position: static; background: white; color: var(--ink); border: 1px solid var(--line); margin-bottom: .65rem; }
+      .summary .subtle, .summary dt { color: var(--muted); }
+      .summary .warning { color: var(--warning); }
+      .feature-table tr { break-inside: avoid; }
+      .feature-table tr[data-selected="false"], tbody[data-empty="true"] { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <span class="wordmark" lang="en">SiamClmt</span>
+      <a href="siamclmt-editorial-demo.html">เปิด Mock-up ทดลอง</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="intro">
+      <h1>เลือกฟีเจอร์เว็บภายใน</h1>
+      <p id="instruction">อ่านรายละเอียดรายแถวและตัวอย่างประกอบ แล้วติ๊กงานที่ต้องการเพื่อคำนวณราคารวมและงวดชำระ</p>
+    </header>
+    <div class="actions" aria-label="เปลี่ยนรายการที่เลือก">
+      <button class="button" type="button" id="reset-base">เลือกชุดแนะนำ 360,000 บาท</button>
+      <button class="button" type="button" id="clear">ล้างที่เลือก</button>
+    </div>
+    <form class="proposal" autocomplete="off" aria-describedby="instruction">
+      <aside class="summary" aria-labelledby="summary-title">
+        <div class="summary-top">
+          <h2 id="summary-title">ค่าพัฒนารวมก่อน VAT</h2>
+          <p class="total"><strong id="total">360,000</strong><span class="subtle">บาท</span></p>
+          <p class="subtle" id="selected">เลือก 26 จาก 47 รายการ</p>
+        </div>
+        <dl aria-label="งบและงวดชำระ">
+          <div><dt>ส่วนเพิ่มที่เลือก</dt><dd><span id="extra-total">0</span> บาท</dd></div>
+          <div><dt id="budget-status">เหลือจากกรอบ 900,000</dt><dd><span id="budget-remaining">540,000</span> บาท</dd></div>
+          <div><dt>งวดเริ่มงาน 40%</dt><dd><span id="initial">144,000</span> บาท</dd></div>
+          <div><dt>อีก 4 งวด งวดละ</dt><dd><span id="installment">54,000</span> บาท</dd></div>
+        </dl>
+        <p class="warning" id="missing-work" hidden><a id="missing-link" href="#"></a></p>
+        <p id="announcement" role="status" aria-atomic="true" class="sr-only"></p>
+      </aside>
+      <section class="features" aria-label="รายการฟีเจอร์และราคา">
+        <div class="table-frame">
+          <table class="feature-table">
+            <caption class="sr-only">รายการย่อยของเว็บภายในและราคาก่อน VAT</caption>
+            <colgroup><col class="check-col"><col><col class="price-col"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" class="check-cell"><label class="check-hit"><input type="checkbox" id="select-all" aria-label="เลือกหรือล้างทุกรายการ"></label></th>
+                <th scope="col" class="description">ฟีเจอร์ย่อย</th>
+                <th scope="col" class="price">ราคา (บาท)</th>
+              </tr>
+            </thead>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">รับ DOCX และจัดการเวอร์ชัน</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">55,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-upload">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="upload" aria-labelledby="label-upload" aria-describedby="describe-upload example-upload" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-upload" for="upload">อัปโหลด DOCX ตามแม่แบบ 1 แบบ</label>
+                <p class="detail" id="describe-upload">รับไฟล์ .docx ตามโครงสร้างที่ตกลงหนึ่งแบบ โดยระบุว่าสไตล์ใดคือหัวบท หัวข้อย่อย และส่วนใดคือเนื้อหาหรือรายการอ้างอิง เพื่อให้ระบบอ่านและส่งตรวจได้ถูกส่วน</p>
+                <p class="example" id="example-upload"><strong>ตัวอย่าง</strong> ถ้าเลือกหนังสือวิชาการเป็นแบบแรก อาจกำหนดให้ Heading 1 คือหัวบท และหัวข้อ «เอกสารอ้างอิง» เป็นจุดเริ่มรายการท้ายเล่ม</p>
+              </th>
+              <td class="price"><data value="27000">27,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload" id="item-latest">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="latest" aria-labelledby="label-latest" aria-describedby="describe-latest needs-latest" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-latest" for="latest">เก็บต้นฉบับและผลตรวจล่าสุด</label>
+                <p class="detail" id="describe-latest">เมื่อกลับเข้ามาที่เล่มเดิม ทีมเปิดไฟล์ต้นฉบับและอ่านผลตรวจรอบล่าสุดได้จากที่เดียว เหมาะกับงานที่ใช้ร่างปัจจุบันเป็นหลัก</p>
+                <p class="dependency" id="needs-latest" hidden></p>
+              </th>
+              <td class="price"><data value="17000">17,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload" id="item-associate">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="associate" aria-labelledby="label-associate" aria-describedby="describe-associate needs-associate" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-associate" for="associate">ผูกผลตรวจกับต้นฉบับที่ส่งตรวจ</label>
+                <p class="detail" id="describe-associate">ระบุในผลตรวจว่าข้อเสนอแต่ละรายการมาจากไฟล์ต้นฉบับฉบับใด เมื่อมีต้นฉบับหลายรอบ ทีมจึงรู้ว่าควรนำข้อเสนอไปใช้กับไฟล์ไหน</p>
+                <p class="dependency" id="needs-associate" hidden></p>
+              </th>
+              <td class="price"><data value="11000">11,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="upload" id="item-extra-template">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="extra-template" aria-labelledby="label-extra-template" aria-describedby="describe-extra-template example-extra-template needs-extra-template"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-extra-template" for="extra-template">รองรับแม่แบบ DOCX เพิ่ม 1 แบบ</label>
+                <p class="detail" id="describe-extra-template">เพิ่มโครงสร้างไฟล์นำเข้าและชุดตัวอย่างตรวจรับอีกหนึ่งแบบ เมื่อไฟล์ใหม่มีส่วนเอกสารหรือตำแหน่งข้อมูลที่ระบบต้องอ่านต่างจากแบบเดิม หนังสือหลายประเภทใช้แม่แบบเดียวกันได้ถ้าโครงสร้างตรงกัน</p>
+                <p class="example" id="example-extra-template"><strong>ตัวอย่าง</strong> วารสารที่มีบทคัดย่อ คำสำคัญ และอ้างอิงแยกต่อบทความอาจต้องเพิ่มหนึ่งแม่แบบ ส่วนนิยายที่ใช้โครงสร้างไฟล์เดียวกับแบบเดิมอาจใช้แบบเดิมและสลับชุดกฎตรวจ</p>
+                <p class="dependency" id="needs-extra-template" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="latest" id="item-edit-history">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="edit-history" aria-labelledby="label-edit-history" aria-describedby="describe-edit-history example-edit-history needs-edit-history"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-edit-history" for="edit-history">ดูประวัติการแก้ไขและเปิดเวอร์ชันย้อนหลัง</label>
+                <p class="detail" id="describe-edit-history">เมื่อได้รับร่างแก้จากผู้เขียน ระบบเก็บไฟล์แต่ละรอบไว้ใต้หนังสือเล่มเดิม บรรณาธิการเปิดดูร่างก่อนหน้าเพื่อทวนว่าครั้งนั้นตรวจไฟล์ฉบับไหน</p>
+                <p class="example" id="example-edit-history"><strong>ตัวอย่าง</strong> เปิดร่าง 1 เพื่อตรวจข้อความเดิมของผู้เขียน แล้วกลับไปทำงานต่อในร่าง 2 ของเล่มเดียวกัน</p>
+                <p class="dependency" id="needs-edit-history" hidden></p>
+              </th>
+              <td class="price"><data value="20000">20,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="edit-history" id="item-compare-versions">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="compare-versions" aria-labelledby="label-compare-versions" aria-describedby="describe-compare-versions example-compare-versions needs-compare-versions"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-compare-versions" for="compare-versions">เทียบข้อความระหว่างเวอร์ชัน</label>
+                <p class="detail" id="describe-compare-versions">ใช้ไฟล์ที่เก็บในประวัติมาแสดงความต่างของข้อความระหว่างร่างก่อนหน้ากับร่างล่าสุด ช่วยชี้จุดที่ต้องอ่านซ้ำก่อนตรวจรอบถัดไป</p>
+                <p class="example" id="example-compare-versions"><strong>ตัวอย่าง</strong> เห็นว่าร่างล่าสุดเปลี่ยนข้อความจาก «เดิน 15 นาที» เป็น «เดิน 10 นาที»</p>
+                <p class="dependency" id="needs-compare-versions" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">กฎสำนักพิมพ์และคลังคำ</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">25,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-one-rulebook">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="one-rulebook" aria-labelledby="label-one-rulebook" aria-describedby="describe-one-rulebook" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-one-rulebook" for="one-rulebook">ตั้งกฎบรรณาธิการ 1 ชุด</label>
+                <p class="detail" id="describe-one-rulebook">นำคู่มือสำนักพิมพ์มาจัดเป็นชุดเดียวสำหรับการตรวจ เช่น หลักใช้ตัวเลข คำย่อ และการเขียนชื่อบท เพื่อให้ทุกเล่มใช้เกณฑ์เดียวกัน</p>
+              </th>
+              <td class="price"><data value="10000">10,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-edit-words">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="edit-words" aria-labelledby="label-edit-words" aria-describedby="describe-edit-words example-edit-words" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-edit-words" for="edit-words">จัดการคำที่ให้ใช้และคำที่ควรเลี่ยง</label>
+                <p class="detail" id="describe-edit-words">บรรณาธิการระบุคำที่ให้ใช้และคำที่ควรเลี่ยงในคลังคำกลาง เมื่อพบคำที่ควรเลี่ยง ผลตรวจใช้รายการนี้เป็นข้อมูลประกอบการเสนอคำทดแทน</p>
+                <p class="example" id="example-edit-words"><strong>ตัวอย่าง</strong> ตั้งให้เสนอคำว่า «ท่าเรือ» เมื่อพบ «ท่าน้ำ» ในบริบทจุดขึ้นเรือ</p>
+              </th>
+              <td class="price"><data value="10000">10,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="edit-words" id="item-word-exceptions">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="word-exceptions" aria-labelledby="label-word-exceptions" aria-describedby="describe-word-exceptions needs-word-exceptions" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-word-exceptions" for="word-exceptions">กำหนดข้อยกเว้นของคลังคำ</label>
+                <p class="detail" id="describe-word-exceptions">ระบุคำที่อนุญาตให้คงตามต้นฉบับ แม้ขัดกับกฎคลังคำทั่วไป เหมาะกับชื่อเฉพาะ คำทับศัพท์ หรือภาษาที่ตั้งใจใช้ในบทสนทนา</p>
+                <p class="dependency" id="needs-word-exceptions" hidden></p>
+              </th>
+              <td class="price"><data value="5000">5,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="one-rulebook" id="item-extra-rulebook">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="extra-rulebook" aria-labelledby="label-extra-rulebook" aria-describedby="describe-extra-rulebook needs-extra-rulebook"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-extra-rulebook" for="extra-rulebook">เพิ่มชุดกฎและเลือกใช้ตามประเภทหนังสือ</label>
+                <p class="detail" id="describe-extra-rulebook">เพิ่มชุดกฎอีกหนึ่งชุดให้เลือกตามประเภทเล่ม เมื่อเริ่มตรวจ บรรณาธิการเลือกได้ว่าจะใช้หลักการของหนังสือประเภทใด</p>
+                <p class="dependency" id="needs-extra-rulebook" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="extra-rulebook edit-words" id="item-separate-words">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="separate-words" aria-labelledby="label-separate-words" aria-describedby="describe-separate-words needs-separate-words"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-separate-words" for="separate-words">แยกคลังคำและข้อยกเว้นตามชุดกฎ</label>
+                <p class="detail" id="describe-separate-words">แต่ละชุดกฎมีคลังคำและข้อยกเว้นของตัวเอง เช่น คำทับศัพท์ที่อนุญาตในนิยายใช้เฉพาะเล่มที่เลือกชุดกฎนิยาย</p>
+                <p class="dependency" id="needs-separate-words" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">AI พิสูจน์อักษรและตรวจบรรณาธิการ</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">55,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload one-rulebook" id="item-ai-check">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-check" aria-labelledby="label-ai-check" aria-describedby="describe-ai-check example-ai-check needs-ai-check" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-ai-check" for="ai-check">ตรวจพิสูจน์อักษรและตรวจตามกฎ</label>
+                <p class="detail" id="describe-ai-check">ใช้ AI หนึ่งรายตรวจคำสะกดและกฎสำนักพิมพ์ แล้วส่งข้อเสนอให้บรรณาธิการทวน ตรวจรับด้วย DOCX จริง 2–3 ไฟล์ตามแม่แบบที่ตกลง พิจารณาจุดที่พบถูก ข้อเสนอที่ไม่ควรแก้ และจุดที่ AI ตรวจพลาด เพื่อกำหนดเกณฑ์รายประเภทจากผลทดลอง</p>
+                <p class="example" id="example-ai-check"><strong>ตัวอย่าง</strong> บรรณาธิการทำตัวอย่างเฉลยทั้งคำสะกดที่ควรแก้ และคำที่ควรเก็บไว้ เช่น ชื่อเฉพาะหรือภาษาถิ่นในบทสนทนา</p>
+                <p class="dependency" id="needs-ai-check" hidden></p>
+              </th>
+              <td class="price"><data value="30000">30,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="ai-check" id="item-ai-finding">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-finding" aria-labelledby="label-ai-finding" aria-describedby="describe-ai-finding example-ai-finding needs-ai-finding" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-ai-finding" for="ai-finding">แสดงตำแหน่ง ข้อเสนอ และเหตุผล</label>
+                <p class="detail" id="describe-ai-finding">แนบตำแหน่งในเล่ม ข้อความเดิม ข้อความที่เสนอ และเหตุผลไว้กับทุกข้อที่ระบบเสนอให้แก้ บรรณาธิการจึงตัดสินใจได้จากบริบทของจุดนั้น</p>
+                <p class="example" id="example-ai-finding"><strong>ตัวอย่าง</strong> บทที่ 1 ย่อหน้า 2 · เดิม «โบราน» · เสนอ «โบราณ» · ประเภทคำสะกด</p>
+                <p class="dependency" id="needs-ai-finding" hidden></p>
+              </th>
+              <td class="price"><data value="17000">17,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="ai-check" id="item-ai-progress">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-progress" aria-labelledby="label-ai-progress" aria-describedby="describe-ai-progress needs-ai-progress" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-ai-progress" for="ai-progress">แสดงผลตรวจล่าสุดและแจ้งเมื่อผลไม่ครบ</label>
+                <p class="detail" id="describe-ai-progress">หน้ารายเล่มแสดงสถานะรอบล่าสุด แยก «ตรวจครบแล้วและไม่พบข้อเสนอ» ออกจาก «ตรวจยังไม่ครบ» เพื่อให้บรรณาธิการเห็นว่าควรทวนหรือติดตามผลส่วนที่ค้างก่อนส่งออก Word</p>
+                <p class="dependency" id="needs-ai-progress" hidden></p>
+              </th>
+              <td class="price"><data value="8000">8,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="ai-progress" id="item-chapter-progress">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="chapter-progress" aria-labelledby="label-chapter-progress" aria-describedby="describe-chapter-progress needs-chapter-progress"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-chapter-progress" for="chapter-progress">ดูสถานะและผลตรวจแยกตามบท</label>
+                <p class="detail" id="describe-chapter-progress">แยกสถานะและผลตามบท ให้ทีมเปิดดูบทที่ตรวจเสร็จได้ และเห็นว่าบทใดค้างหรือตรวจไม่สำเร็จก่อนเปิดงานรอบถัดไป</p>
+                <p class="dependency" id="needs-chapter-progress" hidden></p>
+              </th>
+              <td class="price"><data value="30000">30,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="chapter-progress" id="item-rerun-chapter">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="rerun-chapter" aria-labelledby="label-rerun-chapter" aria-describedby="describe-rerun-chapter needs-rerun-chapter"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-rerun-chapter" for="rerun-chapter">สั่งตรวจซ้ำเฉพาะบท</label>
+                <p class="detail" id="describe-rerun-chapter">บรรณาธิการเลือกให้ระบบตรวจใหม่เฉพาะบทที่ต้องการ เช่น บทที่ตรวจไม่สำเร็จ ผลจากบทอื่นที่ตรวจเสร็จแล้วใช้ต่อได้</p>
+                <p class="dependency" id="needs-rerun-chapter" hidden></p>
+              </th>
+              <td class="price"><data value="35000">35,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="ai-check decide-change" id="item-approved-examples">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="approved-examples" aria-labelledby="label-approved-examples" aria-describedby="describe-approved-examples example-approved-examples needs-approved-examples"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-approved-examples" for="approved-examples">คลังตัวอย่างที่บรรณาธิการรับรอง</label>
+                <p class="detail" id="describe-approved-examples">บรรณาธิการผู้มีสิทธิ์กดรับรองแยกจากการยอมรับคำแก้ ระบบเก็บข้อความเดิม ข้อเสนอ คำตัดสิน เหตุผล และบริบทให้ AI ดึงมาอ้างอิงเมื่อเล่มอื่นอยู่ในสำนักพิมพ์และชุดกฎเดียวกัน ถ้าตัวอย่างขัดกับกฎปัจจุบันให้ยึดกฎของเล่ม ถ้าบริบทไม่พอให้ขึ้นรอบรรณาธิการตัดสินใจ</p>
+                <p class="example" id="example-approved-examples"><strong>ตัวอย่าง</strong> บรรณาธิการรับรองให้คงคำว่า «เฮ็ด» เพื่อรักษาน้ำเสียงในบทสนทนานิยาย เมื่อพบกรณีคล้ายกันในชุดกฎเดียวกัน AI อ้างตัวอย่างนี้เพื่อแนะนำให้คงคำเดิม</p>
+                <p class="dependency" id="needs-approved-examples" hidden></p>
+              </th>
+              <td class="price"><data value="50000">50,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">AI สร้างภาพประกอบเนื้อหา</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">0</td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="associate export-docx" id="item-ai-illustration">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ai-illustration" aria-labelledby="label-ai-illustration" aria-describedby="describe-ai-illustration example-ai-illustration needs-ai-illustration"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-ai-illustration" for="ai-illustration">สร้างภาพประกอบด้วย AI และฝังใน DOCX</label>
+                <p class="detail" id="describe-ai-illustration">ถ้า DOCX มี Mark ระบบสร้างและฝังภาพเฉพาะจุดที่ระบุ จุดละ 1 ภาพ ถ้าไม่มี Mark ทั้งเล่ม AI เลือกจุดที่เหมาะเองได้ไม่เกิน 3 จุดต่อเล่ม แล้วสร้างและฝังภาพตามบรรทัดใน DOCX อัตโนมัติ ใช้ AI 1 ผู้ให้บริการและแม่แบบ DOCX 1 แบบที่ตกลง หากสร้างบางจุดไม่สำเร็จ ระบบแจ้งจุดที่ค้างและให้สั่งสร้างใหม่เฉพาะจุดนั้นได้</p>
+                <p class="example" id="example-ai-illustration"><strong>ตัวอย่าง</strong> พิมพ์ [[IMAGE: ภาพการงอกของเมล็ด]] ณ จุดที่ต้องการให้ภาพปรากฏ ถ้าไม่มี Mark ระบบเลือกย่อหน้าที่เหมาะแล้ววางภาพใต้ย่อหน้านั้น ค่าเรียกใช้ AI สร้างภาพคิดตามจริง</p>
+                <p class="dependency" id="needs-ai-illustration" hidden></p>
+              </th>
+              <td class="price"><data value="50000">50,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">ตรวจและจัดรูปแบบอ้างอิง</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">45,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload" id="item-match-reference">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="match-reference" aria-labelledby="label-match-reference" aria-describedby="describe-match-reference needs-match-reference" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-match-reference" for="match-reference">จับคู่การอ้างในเนื้อหากับท้ายเล่ม</label>
+                <p class="detail" id="describe-match-reference">เทียบสิ่งที่อ้างในเนื้อหากับรายการท้ายเล่ม ถ้าชื่อหรือปีที่อ้างไม่พบรายการคู่กัน ระบบแจ้งจุดที่บรรณาธิการต้องกลับไปตรวจ</p>
+                <p class="dependency" id="needs-match-reference" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-verify-link">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="verify-link" aria-labelledby="label-verify-link" aria-describedby="describe-verify-link example-verify-link" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-verify-link" for="verify-link">ตรวจลิงก์หรือ DOI ที่ระบุ</label>
+                <p class="detail" id="describe-verify-link">ใช้ลิงก์หรือ DOI ที่ปรากฏในต้นฉบับเพื่อตรวจว่าพบข้อมูลระบุแหล่งหรือเข้าถึงหน้าแหล่งได้ รายการที่ตรวจไม่ได้จะขึ้นให้คนทวนต่อ</p>
+                <p class="example" id="example-verify-link"><strong>ตัวอย่าง</strong> ถ้าหน้าต้นทางต้องเข้าสู่ระบบ ผลตรวจขึ้น «รอตรวจ» ให้บรรณาธิการเปิดด้วยสิทธิของทีม</p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload" id="item-reference-format">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="reference-format" aria-labelledby="label-reference-format" aria-describedby="describe-reference-format example-reference-format needs-reference-format" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-reference-format" for="reference-format">จัดรูปแบบอ้างอิงตามคู่มือ 1 แบบ</label>
+                <p class="detail" id="describe-reference-format">จัดลำดับและเครื่องหมายของข้อมูลที่มี เช่น ผู้แต่ง ปี และชื่อเรื่อง ตามคู่มือที่ตกลงหนึ่งแบบ ส่วนข้อมูลต้นทางที่ขาดให้ทีมตรวจเติม</p>
+                <p class="example" id="example-reference-format"><strong>ตัวอย่าง</strong> จัด «คู่มือเส้นทางริมแม่น้ำ ทีมสำรวจ 2568» เป็น «ทีมสำรวจ. (2568). คู่มือเส้นทางริมแม่น้ำ.» ตามรูปแบบตัวอย่าง</p>
+                <p class="dependency" id="needs-reference-format" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">หน้าจอจัดการข้อเสนอแก้ไข</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">50,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="ai-finding" id="item-change-list">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="change-list" aria-labelledby="label-change-list" aria-describedby="describe-change-list needs-change-list" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-change-list" for="change-list">แสดงรายการแก้ไขทั้งหมด</label>
+                <p class="detail" id="describe-change-list">รวมข้อเสนอจากงานตรวจไว้ในหน้าเดียว จัดให้เห็นตำแหน่งและข้อความก่อนแก้กับหลังแก้คู่กันเพื่อให้ไล่ทบทวนได้เป็นรายการ</p>
+                <p class="dependency" id="needs-change-list" hidden></p>
+              </th>
+              <td class="price"><data value="18000">18,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="change-list" id="item-filter-changes">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="filter-changes" aria-labelledby="label-filter-changes" aria-describedby="describe-filter-changes needs-filter-changes" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-filter-changes" for="filter-changes">ค้นตามคำและกรองตามสถานะ</label>
+                <p class="detail" id="describe-filter-changes">ค้นด้วยคำจากข้อความหรือเลือกดูตามสถานะ เพื่อกลับมาหาข้อที่ยังรอตรวจหรือทวนข้อที่เคยยอมรับและปฏิเสธแล้ว</p>
+                <p class="dependency" id="needs-filter-changes" hidden></p>
+              </th>
+              <td class="price"><data value="12000">12,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="change-list" id="item-decide-change">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="decide-change" aria-labelledby="label-decide-change" aria-describedby="describe-decide-change needs-decide-change" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-decide-change" for="decide-change">ยอมรับ ปฏิเสธ หรือแก้ข้อเสนอทีละรายการ</label>
+                <p class="detail" id="describe-decide-change">ในแต่ละข้อ บรรณาธิการเลือกใช้คำที่เสนอ คงข้อความเดิม หรือพิมพ์คำใหม่เองแล้วบันทึกเป็นคำตัดสินของข้อนั้น</p>
+                <p class="dependency" id="needs-decide-change" hidden></p>
+              </th>
+              <td class="price"><data value="20000">20,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="change-list" id="item-filter-by-chapter">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="filter-by-chapter" aria-labelledby="label-filter-by-chapter" aria-describedby="describe-filter-by-chapter needs-filter-by-chapter"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-filter-by-chapter" for="filter-by-chapter">กรองข้อเสนอแยกตามบทและประเภท</label>
+                <p class="detail" id="describe-filter-by-chapter">จำกัดรายการให้เหลือบทที่กำลังทำหรือประเภทข้อเสนอที่สนใจ เช่น เฉพาะการสะกดในบทที่ 2 เพื่อไล่ตรวจงานลักษณะเดียวกัน</p>
+                <p class="dependency" id="needs-filter-by-chapter" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="filter-by-chapter decide-change" id="item-batch-accept">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="batch-accept" aria-labelledby="label-batch-accept" aria-describedby="describe-batch-accept example-batch-accept needs-batch-accept"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-batch-accept" for="batch-accept">ยอมรับหลายรายการจากผลที่กรอง</label>
+                <p class="detail" id="describe-batch-accept">เมื่อกรองและทวนรายการแล้ว กดยอมรับข้อเสนอที่ยังรอตรวจในผลกรองพร้อมกัน รายการนอกผลกรองยังรอให้ทีมตัดสินใจตามปกติ</p>
+                <p class="example" id="example-batch-accept"><strong>ตัวอย่าง</strong> กรองเฉพาะคำสะกดในบทที่ 2 ทวนรายการที่เห็น แล้วกดยอมรับพร้อมกัน</p>
+                <p class="dependency" id="needs-batch-accept" hidden></p>
+              </th>
+              <td class="price"><data value="35000">35,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">ส่งออก DOCX และ Track Changes</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">65,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="upload" id="item-export-docx">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="export-docx" aria-labelledby="label-export-docx" aria-describedby="describe-export-docx needs-export-docx" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-export-docx" for="export-docx">ส่งออก DOCX ตามแม่แบบที่ตกลง</label>
+                <p class="detail" id="describe-export-docx">สร้างไฟล์ .docx จากต้นฉบับตามแม่แบบที่ตกลง เพื่อให้ทีมเปิดต่อใน Word งานทำเครื่องหมายแก้ไขและการนำคำตัดสินลงไฟล์มีรายการแยกด้านล่าง</p>
+                <p class="dependency" id="needs-export-docx" hidden></p>
+              </th>
+              <td class="price"><data value="18000">18,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="export-docx ai-finding" id="item-word-markup">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="word-markup" aria-labelledby="label-word-markup" aria-describedby="describe-word-markup example-word-markup needs-word-markup" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-word-markup" for="word-markup">ส่งข้อเสนอเป็น Track Changes ใน Word</label>
+                <p class="detail" id="describe-word-markup">บันทึกข้อเสนอแก้ข้อความให้เป็น Track Changes ในไฟล์ Word เพื่อให้คนที่ตรวจใน Word ยอมรับหรือปฏิเสธทีละรายการได้</p>
+                <p class="example" id="example-word-markup"><strong>ตัวอย่าง</strong> ถ้ายังไม่ได้ตัดสินใจบนเว็บ ข้อเสนอแก้ข้อความทั้งหมดต้องเปิดตรวจต่อใน Word ได้</p>
+                <p class="dependency" id="needs-word-markup" hidden></p>
+              </th>
+              <td class="price"><data value="32000">32,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="word-markup decide-change" id="item-export-decisions">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="export-decisions" aria-labelledby="label-export-decisions" aria-describedby="describe-export-decisions example-export-decisions needs-export-decisions" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-export-decisions" for="export-decisions">นำคำตัดสินล่าสุดบนเว็บไปใช้ในไฟล์</label>
+                <p class="detail" id="describe-export-decisions">นำผลตัดสินบนเว็บไปใช้ในไฟล์ล่าสุด ข้อที่ยอมรับใช้ข้อความที่เลือก ข้อที่ปฏิเสธคงข้อความเดิม และข้อที่ค้างแสดงเป็น Track Changes</p>
+                <p class="example" id="example-export-decisions"><strong>ตัวอย่าง</strong> ข้อแรกที่ยอมรับกลายเป็นข้อความในเล่ม ข้อที่สองที่ยังรอคงเป็นรอยแก้ใน Word</p>
+                <p class="dependency" id="needs-export-decisions" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="export-docx export-decisions" id="item-clean-copy">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="clean-copy" aria-labelledby="label-clean-copy" aria-describedby="describe-clean-copy needs-clean-copy"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-clean-copy" for="clean-copy">ส่งออกฉบับสะอาดหลังตรวจเสร็จ</label>
+                <p class="detail" id="describe-clean-copy">หลังตรวจครบแล้ว ให้เลือกออกไฟล์ฉบับสะอาดตามข้อความที่อนุมัติ เพื่อส่งต่อให้ทีมจัดหน้า ผลิต หรือส่งมอบต้นฉบับ</p>
+                <p class="dependency" id="needs-clean-copy" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="export-docx" id="item-preserve-layout">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="preserve-layout" aria-labelledby="label-preserve-layout" aria-describedby="describe-preserve-layout needs-preserve-layout"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-preserve-layout" for="preserve-layout">รักษารูป ตาราง และเชิงอรรถ</label>
+                <p class="detail" id="describe-preserve-layout">ทดสอบนำเข้าและส่งออกโดยรักษารูป ตาราง และเชิงอรรถในชุดไฟล์ตรวจรับ เหมาะกับเล่มที่องค์ประกอบเหล่านี้เป็นส่วนหนึ่งของต้นฉบับจริง</p>
+                <p class="dependency" id="needs-preserve-layout" hidden></p>
+              </th>
+              <td class="price"><data value="40000">40,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">บัญชีและสิทธิผู้ใช้</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">20,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-fixed-roles">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="fixed-roles" aria-labelledby="label-fixed-roles" aria-describedby="describe-fixed-roles" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-fixed-roles" for="fixed-roles">สิทธิคงที่สำหรับผู้ดูแลและบรรณาธิการ</label>
+                <p class="detail" id="describe-fixed-roles">มีสิทธิใช้งานสองบทบาทที่กำหนดไว้ ผู้ดูแลจัดการบัญชี ส่วนบรรณาธิการเปิดต้นฉบับ ส่งตรวจ และจัดการผลการตรวจ</p>
+              </th>
+              <td class="price"><data value="12000">12,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="fixed-roles" id="item-account-admin">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="account-admin" aria-labelledby="label-account-admin" aria-describedby="describe-account-admin needs-account-admin" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-account-admin" for="account-admin">จัดการบัญชีทีมภายใน</label>
+                <p class="detail" id="describe-account-admin">ผู้ดูแลเพิ่มและจัดการบัญชีของทีมจากระบบภายใน เพื่อให้สมาชิกเข้าใช้ด้วยบัญชีที่กำหนดบทบาทได้</p>
+                <p class="dependency" id="needs-account-admin" hidden></p>
+              </th>
+              <td class="price"><data value="8000">8,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="fixed-roles" id="item-approver-role">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="approver-role" aria-labelledby="label-approver-role" aria-describedby="describe-approver-role needs-approver-role"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-approver-role" for="approver-role">เพิ่มสิทธิสำหรับผู้อนุมัติ</label>
+                <p class="detail" id="describe-approver-role">เพิ่มบทบาทให้ผู้รับรองงานเห็นรายการที่ส่งมารออนุมัติ เหมาะกับทีมที่คนตรวจเนื้อหาและคนรับรองก่อนส่งต่อทำหน้าที่คนละส่วน</p>
+                <p class="dependency" id="needs-approver-role" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="account-admin" id="item-project-access">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="project-access" aria-labelledby="label-project-access" aria-describedby="describe-project-access needs-project-access"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-project-access" for="project-access">กำหนดการเข้าถึงตามทีมและโครงการ</label>
+                <p class="detail" id="describe-project-access">จำกัดการเห็นต้นฉบับตามทีมและโครงการ เช่น ทีมสารคดีเปิดเฉพาะต้นฉบับในโครงการที่ได้รับมอบหมาย</p>
+                <p class="dependency" id="needs-project-access" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">พื้นที่ทำงานรายเล่ม</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">10,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-registry">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="registry" aria-labelledby="label-registry" aria-describedby="describe-registry" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-registry" for="registry">ทะเบียนและสถานะต้นฉบับ</label>
+                <p class="detail" id="describe-registry">รวมชื่อหนังสือที่กำลังทำและสถานะล่าสุดของแต่ละเล่มในหน้ารายการ ทีมเปิดหน้าเดียวเพื่อดูภาพรวมว่างานแต่ละเล่มอยู่ช่วงไหน</p>
+              </th>
+              <td class="price"><data value="6000">6,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="registry latest" id="item-workspace-links">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="workspace-links" aria-labelledby="label-workspace-links" aria-describedby="describe-workspace-links needs-workspace-links" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-workspace-links" for="workspace-links">เปิดต้นฉบับและผลตรวจจากพื้นที่รายเล่ม</label>
+                <p class="detail" id="describe-workspace-links">จากหน้าของหนังสือเล่มหนึ่ง เปิดได้ทั้งไฟล์ต้นฉบับและผลตรวจของเล่มนั้น เหมาะกับการกลับมาทำงานต่อจากรายการในทะเบียน</p>
+                <p class="dependency" id="needs-workspace-links" hidden></p>
+              </th>
+              <td class="price"><data value="4000">4,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="registry" id="item-workspace-filter">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="workspace-filter" aria-labelledby="label-workspace-filter" aria-describedby="describe-workspace-filter example-workspace-filter needs-workspace-filter"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-workspace-filter" for="workspace-filter">กรองทะเบียนตามสถานะหรือผู้รับผิดชอบ</label>
+                <p class="detail" id="describe-workspace-filter">กรองทะเบียนให้เหลือเฉพาะเล่มในสถานะหรือในความรับผิดชอบที่เลือก ช่วยแยกคิวในวันที่หลายเล่มอยู่คนละขั้น</p>
+                <p class="example" id="example-workspace-filter"><strong>ตัวอย่าง</strong> เลือกผู้รับผิดชอบและสถานะ «รอตรวจ» เพื่อดูเฉพาะงานที่ต้องทำต่อ</p>
+                <p class="dependency" id="needs-workspace-filter" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="registry ai-progress" id="item-review-runs">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="review-runs" aria-labelledby="label-review-runs" aria-describedby="describe-review-runs needs-review-runs"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-review-runs" for="review-runs">ดูประวัติรอบตรวจรายเล่ม</label>
+                <p class="detail" id="describe-review-runs">เปิดดูผลและสถานะย้อนหลังตามครั้งที่ส่งตรวจ เพื่อทวนว่ารอบไหนตรวจสำเร็จหรือรอบไหนตรวจไม่ครบ ประวัตินี้แสดงผลการตรวจในแต่ละรอบ</p>
+                <p class="dependency" id="needs-review-runs" hidden></p>
+              </th>
+              <td class="price"><data value="20000">20,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">การอนุมัติและส่งต่องาน</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">5,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-mark-ready">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="mark-ready" aria-labelledby="label-mark-ready" aria-describedby="describe-mark-ready" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-mark-ready" for="mark-ready">ยืนยันว่าตรวจเสร็จและพร้อมส่งต่อ</label>
+                <p class="detail" id="describe-mark-ready">เมื่อทวนข้อเสนอเสร็จ บรรณาธิการกดยืนยันในขั้นเดียวว่าเล่มพร้อมส่งต่อ สถานะนี้ใช้บอกจบงานตรวจของเล่ม</p>
+              </th>
+              <td class="price"><data value="3000">3,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="mark-ready registry" id="item-approval-status">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="approval-status" aria-labelledby="label-approval-status" aria-describedby="describe-approval-status needs-approval-status" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-approval-status" for="approval-status">แสดงสถานะส่งต่องานรายเล่ม</label>
+                <p class="detail" id="describe-approval-status">แสดงสถานะการส่งต่อไว้ที่หน้ารายเล่ม ให้สมาชิกคนอื่นตรวจได้ว่าเล่มยังอยู่ระหว่างทวนหรือพร้อมส่งต่อแล้ว</p>
+                <p class="dependency" id="needs-approval-status" hidden></p>
+              </th>
+              <td class="price"><data value="2000">2,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="mark-ready approver-role" id="item-two-step">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="two-step" aria-labelledby="label-two-step" aria-describedby="describe-two-step example-two-step needs-two-step"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-two-step" for="two-step">อนุมัติ 2 ขั้น</label>
+                <p class="detail" id="describe-two-step">หลังบรรณาธิการตรวจเสร็จ งานจะถูกส่งให้ผู้อนุมัติรับรองอีกขั้น แล้วจึงแสดงว่าพร้อมส่งต่อ</p>
+                <p class="example" id="example-two-step"><strong>ตัวอย่าง</strong> บรรณาธิการส่งเล่มให้หัวหน้าทีม จากนั้นหัวหน้าทีมจึงกดอนุมัติพร้อมส่งต่อ</p>
+                <p class="dependency" id="needs-two-step" hidden></p>
+              </th>
+              <td class="price"><data value="40000">40,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="two-step" id="item-return-and-log">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="return-and-log" aria-labelledby="label-return-and-log" aria-describedby="describe-return-and-log needs-return-and-log"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-return-and-log" for="return-and-log">ส่งกลับแก้ไขและดูประวัติคำตัดสิน</label>
+                <p class="detail" id="describe-return-and-log">ผู้อนุมัติส่งงานกลับให้บรรณาธิการแก้ได้ ประวัติแสดงว่าแต่ละรอบถูกส่งกลับหรืออนุมัติและใครเป็นผู้ตัดสินใจ</p>
+                <p class="dependency" id="needs-return-and-log" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">ติดตั้งและความปลอดภัยพื้นฐาน</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">30,000</td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" id="item-install">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="install" aria-labelledby="label-install" aria-describedby="describe-install" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-install" for="install">ติดตั้งเว็บภายใน 1 สภาพแวดล้อม</label>
+                <p class="detail" id="describe-install">ติดตั้งและตั้งค่าเว็บภายในหนึ่งสภาพแวดล้อม เพื่อให้ทีมมีจุดเข้าใช้งานร่วมกันสำหรับรับต้นฉบับ ตรวจ และทบทวน</p>
+              </th>
+              <td class="price"><data value="18000">18,000</data></td>
+            </tr>
+            <tr data-item data-kind="พื้นฐาน" data-needs="install" id="item-deployment-check">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="deployment-check" aria-labelledby="label-deployment-check" aria-describedby="describe-deployment-check needs-deployment-check" checked></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-deployment-check" for="deployment-check">ตั้งค่าการเข้าถึงและทดสอบขั้นตอนหลัก</label>
+                <p class="detail" id="describe-deployment-check">ตั้งค่าการเข้าใช้งานและทดสอบขั้นตอนตัวอย่างตั้งแต่เปิดระบบจนส่งออกไฟล์ ให้ทีมตรวจรับจากการใช้งานจริงของระบบที่ติดตั้ง</p>
+                <p class="dependency" id="needs-deployment-check" hidden></p>
+              </th>
+              <td class="price"><data value="12000">12,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="install" id="item-ops-log">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="ops-log" aria-labelledby="label-ops-log" aria-describedby="describe-ops-log needs-ops-log"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-ops-log" for="ops-log">บันทึกเหตุการณ์และแสดงสถานะระบบ</label>
+                <p class="detail" id="describe-ops-log">แสดงบันทึกเหตุการณ์และสถานะพื้นฐานของระบบ เพื่อให้ผู้ดูแลเห็นจุดที่ควรตรวจสอบ เช่น เหตุการณ์เกี่ยวกับงานตรวจต้นฉบับ</p>
+                <p class="dependency" id="needs-ops-log" hidden></p>
+              </th>
+              <td class="price"><data value="25000">25,000</data></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-needs="install" id="item-restore-check">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="restore-check" aria-labelledby="label-restore-check" aria-describedby="describe-restore-check needs-restore-check"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-restore-check" for="restore-check">ทดสอบกู้คืนข้อมูล 1 ครั้ง</label>
+                <p class="detail" id="describe-restore-check">ทดลองกู้คืนข้อมูลหนึ่งครั้งในสภาพแวดล้อมที่จะส่งมอบ และตรวจว่าเปิดข้อมูลที่กู้กลับมาได้ก่อนตรวจรับ</p>
+                <p class="dependency" id="needs-restore-check" hidden></p>
+              </th>
+              <td class="price"><data value="15000">15,000</data></td>
+            </tr>
+          </tbody>
+          </table>
+        </div>
+        <p class="scope-note"><strong>การเลือกงานร่วมกัน</strong> ยอดรวมคิดจากรายการที่ติ๊ก ถ้าฟีเจอร์ที่เลือกต้องใช้งานข้ออื่นร่วมกัน ตารางจะแสดงลิงก์ไปยังรายการนั้นในแถวที่เลือก</p>
+        <p class="scope-note"><strong>ขอบเขตตรวจรับ</strong> ทดสอบนำเข้าและส่งออกด้วยชุด DOCX ตัวอย่างที่ตกลงร่วมกัน การตรวจลิงก์และ DOI ครอบคลุมการตรวจพบหรือเข้าถึงแหล่ง ส่วนการอ่านแหล่งเพื่อยืนยันข้ออ้างประเมินแยก</p>
+        <p class="scope-note"><strong>ฐานราคา</strong> ราคาต่อรายการเป็นประมาณการค่าพัฒนาก่อน VAT ค่า MA, Cloud และค่าใช้งาน AI/API คิดแยก</p>
+        <noscript><p class="scope-note">เปิด JavaScript เพื่อคำนวณยอดและดูรายการที่ต้องทำร่วมกัน</p></noscript>
+      </section>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector(".proposal");
+    const all = document.querySelector("#select-all");
+    const budget = 900_000;
+    const format = new Intl.NumberFormat("th-TH");
+    const groups = Array.from(document.querySelectorAll("[data-group]"), (group) => ({
+      group,
+      subtotal: group.querySelector(".group-subtotal"),
+      items: Array.from(group.querySelectorAll("[data-item]"), (row) => ({
+        row,
+        checkbox: row.querySelector("input"),
+        title: row.querySelector(".item-title").textContent.trim(),
+        price: Number(row.querySelector("data").value),
+        extra: row.dataset.kind === "ส่วนเพิ่ม",
+        needs: row.dataset.needs?.split(" ") ?? [],
+        note: row.querySelector(".dependency"),
+      })),
+    }));
+    const items = groups.flatMap((group) => group.items);
+    const byId = new Map(items.map((item) => [item.checkbox.id, item]));
+    const fields = Object.fromEntries(["total", "selected", "extra-total", "budget-status", "budget-remaining", "initial", "installment", "announcement", "missing-work", "missing-link"]
+      .map((id) => [id, document.getElementById(id)]));
+
+    function update(announce = false) {
+      let total = 0;
+      let count = 0;
+      let extra = 0;
+      const incomplete = [];
+
+      for (const { group, subtotal, items: members } of groups) {
+        let selectedInGroup = 0;
+        for (const item of members) {
+          const selected = item.checkbox.checked;
+          item.row.dataset.selected = String(selected);
+          const needed = selected ? item.needs.map((id) => byId.get(id)).filter((required) => !required.checkbox.checked) : [];
+
+          if (item.note) {
+            item.note.hidden = needed.length === 0;
+            if (needed.length) {
+              const links = needed.flatMap((required, index) => {
+                const link = document.createElement("a");
+                link.href = "#" + required.row.id;
+                link.textContent = required.title;
+                return index ? [", ", link] : [link];
+              });
+              item.note.replaceChildren("ใช้ร่วมกับ ", ...links);
+            }
+          }
+
+          if (selected) {
+            count += 1;
+            selectedInGroup += item.price;
+            if (item.extra) extra += item.price;
+            if (needed.length) incomplete.push(item);
+          }
+        }
+        group.dataset.empty = String(selectedInGroup === 0);
+        subtotal.textContent = format.format(selectedInGroup);
+        total += selectedInGroup;
+      }
+
+      const initial = total * .4;
+      all.checked = count === items.length;
+      all.indeterminate = count > 0 && count < items.length;
+      fields.total.textContent = format.format(total);
+      fields.selected.textContent = "เลือก " + count + " จาก " + items.length + " รายการ";
+      fields["extra-total"].textContent = format.format(extra);
+      const remaining = budget - total;
+      fields["budget-status"].textContent = remaining < 0 ? "เกินกรอบ 900,000" : "เหลือจากกรอบ 900,000";
+      fields["budget-remaining"].textContent = format.format(Math.abs(remaining));
+      fields.initial.textContent = format.format(initial);
+      fields.installment.textContent = format.format((total - initial) / 4);
+      fields["missing-work"].hidden = incomplete.length === 0;
+      if (incomplete.length) {
+        fields["missing-link"].href = "#" + incomplete[0].row.id;
+        fields["missing-link"].textContent = "ยังขาดงานที่ใช้ร่วมกัน " + incomplete.length + " รายการ";
+      }
+      if (announce) {
+        fields.announcement.textContent = fields.selected.textContent + " รวม " + fields.total.textContent + " บาทก่อน VAT"
+          + (incomplete.length ? " รวมรายการที่ยังขาดงานที่ใช้ร่วมกัน " + incomplete.length + " รายการ" : "");
+      }
+    }
+
+    form.addEventListener("change", (event) => {
+      if (event.target === all) {
+        for (const { checkbox } of items) checkbox.checked = all.checked;
+      }
+      update(true);
+    });
+    form.addEventListener("submit", (event) => event.preventDefault());
+    document.querySelector("#reset-base").addEventListener("click", () => {
+      for (const { checkbox, extra } of items) checkbox.checked = !extra;
+      update(true);
+    });
+    document.querySelector("#clear").addEventListener("click", () => {
+      for (const { checkbox } of items) checkbox.checked = false;
+      update(true);
+    });
+    update();
+  </script>
+</body>
+</html>
