@@ -190,6 +190,8 @@
     .manuscript-figure { width: min(100%, 27rem); margin: 0; }
     .manuscript-figure img { display: block; max-width: 100%; height: auto; border-radius: .4rem; }
     .manuscript-figure figcaption { margin-top: .2rem; }
+    .manuscript-infographic { width: min(100%, 39rem); }
+    .manuscript-infographic img { border: 1px solid #d5e2d8; }
     .manuscript-nav {
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: .45rem;
       padding-top: .7rem; margin: .85rem 0; border-top: 1px solid var(--line);
@@ -306,6 +308,16 @@
     .sample-table { border-collapse: collapse; margin-block: .8rem .45rem; font-size: .85rem; }
     .sample-table th, .sample-table td { border: 1px solid var(--line); padding: .35rem .65rem; text-align: start; }
     .sample-table th { background: var(--wash); }
+    .sample-table.data-table { width: min(100%, 39rem); table-layout: fixed; }
+    .data-table th:first-child { width: 43%; }
+    .data-table thead th { background: #245347; color: #fff; border-color: #35675a; }
+    .data-table tbody th { background: #fff; font-weight: 650; }
+    .data-table tbody tr:nth-child(even) > * { background: #eff6f1; }
+    .data-table tr > :last-child { text-align: end; font-variant-numeric: tabular-nums; }
+    .data-table tbody td:last-child { font-weight: 720; }
+    @media (max-width: 43rem) {
+      .data-table th, .data-table td { padding: .42rem .38rem; }
+    }
     .illustration-toolbar {
       display: flex;
       align-items: center;
@@ -600,6 +612,7 @@
                 <select id="owner-filter">
                   <option value="all">ทุกทีม</option>
                   <option value="editorial">ทีมบรรณาธิการ</option>
+                  <option value="academic">ทีมวิชาการ</option>
                   <option value="nonfiction">ทีมสารคดี</option>
                   <option value="fiction">ทีมนิยาย</option>
                   <option value="none">ยังไม่มอบหมาย</option>
@@ -630,6 +643,12 @@
               <span class="registry-owner">ทีมบรรณาธิการ</span>
               <span class="registry-status"><span class="tag warn">รอตรวจ</span></span>
               <span class="registry-next">ตรวจข้อเสนอแก้ไขในบทที่ 1 และ 2</span>
+            </li>
+            <li class="registry-row" data-book="academic" data-owner="academic" data-manuscript-status="review">
+              <button type="button" class="registry-book">ร่มเงากับความร้อนในเมือง</button>
+              <span class="registry-owner">ทีมวิชาการ</span>
+              <span class="registry-status"><span class="tag warn">รอตรวจ</span></span>
+              <span class="registry-next">หนังสือวิชาการ · ตรวจอินโฟกราฟิกและตารางข้อมูล</span>
             </li>
             <li class="registry-row" data-book="craft" data-owner="none" data-manuscript-status="intake">
               <button type="button" class="registry-book">เส้นทางช่างฝีมือในเมือง</button>
@@ -900,7 +919,7 @@
             <button class="button space" type="button" data-mark-reference>ทำเครื่องหมายว่าตรวจแล้ว</button>
           </article>
           <article data-reference-check="missing-entry">
-            <h3 tabindex="-1"><span data-reference-title>แผนที่ท่าเรือ</span> <span class="tag warn" data-pending-label="ขาดรายการท้ายเล่ม">ขาดรายการท้ายเล่ม</span></h3>
+            <h3 tabindex="-1"><span id="missing-reference-name" data-reference-title>แผนที่ท่าเรือ</span> <span class="tag warn" data-pending-label="ขาดรายการท้ายเล่ม">ขาดรายการท้ายเล่ม</span></h3>
             <p class="muted">อ้างในบทที่ 2 · ในสถานการณ์ตัวอย่างต้องขอข้อมูลแหล่งที่มาจากผู้เขียนเพื่อเพิ่มในรายการท้ายเล่ม</p>
             <button class="button space" type="button" data-mark-reference>ทำเครื่องหมายว่าตรวจแล้ว</button>
           </article>
@@ -1205,6 +1224,7 @@
     const illustrationAssets = {
       market: "siamclmt-assets/market.jpg",
       houses: "siamclmt-assets/houses.jpg",
+      academicHeat: "siamclmt-assets/academic-heat.jpg",
     };
 
     const sampleManuscript = [
@@ -1231,12 +1251,97 @@
         ],
         table: {
           headers: ["จุดสำรวจ", "ระยะเวลาเดิน"],
-          cells: ["ตลาดเช้าถึงท่าเรือ", "10 นาที"],
+          rows: [["ตลาดเช้าถึงท่าเรือ", "10 นาที"]],
           footnote: "ระยะเวลาเดินโดยประมาณจากเส้นทางตัวอย่าง",
         },
       },
       { id: "manuscript-references", title: "อ้างอิงท้ายเล่ม", references: true },
     ];
+    const academicReference = {
+      title: "คู่มือการวัดอุณหภูมิพื้นผิว",
+      original: "คู่มือการวัดอุณหภูมิพื้นผิว ทีมสำรวจเมือง 2568 (เอกสารจำลอง)",
+      formatted: "ทีมสำรวจเมือง. (2568). คู่มือการวัดอุณหภูมิพื้นผิว [เอกสารจำลอง].",
+    };
+    const academicChanges = [
+      {
+        ...sampleChanges[0], title: "แก้คำสะกดชื่อเครื่องมือ",
+        original: "ทีมสำรวจใช้เครื่องวัดอุณหภูมิอินฟาเรดที่ระยะคงที่",
+        highlight: "อินฟาเรด", proposed: "ทีมสำรวจใช้เครื่องวัดอุณหภูมิอินฟราเรดที่ระยะคงที่",
+        reason: "เพิ่ม ร ให้ตรงกับรูปสะกดมาตรฐาน อินฟราเรด",
+      },
+      {
+        ...sampleChanges[1], title: "จัดรูปแบบหน่วยอุณหภูมิ",
+        original: "บันทึกผลเป็นหน่วยองศาเซลเซียส (° C)", highlight: "° C",
+        proposed: "บันทึกผลเป็นหน่วยองศาเซลเซียส (°C)",
+        reason: "คู่มือสำนักพิมพ์กำหนดให้เขียนสัญลักษณ์ °C ติดกัน",
+      },
+      {
+        ...sampleChanges[2], title: "ระบุคู่เปรียบเทียบให้ชัด",
+        original: "เมื่อพิจารณาผลการเปรียบเทียบแล้วพบว่าลานคอนกรีตมีอุณหภูมิที่สูงกว่าจุดวัดใต้แนวต้นไม้",
+        proposed: "พื้นผิวลานคอนกรีตร้อนกว่าพื้นผิวใต้แนวต้นไม้ 12.6 °C",
+        reason: "ระบุสิ่งที่วัดและส่วนต่างจากข้อมูลในตารางโดยตรง",
+      },
+      {
+        ...sampleChanges[3], original: "ตารางแสดงอุณหภูมิพื้นผิว  ของจุดวัดทั้งสามแห่ง",
+        highlight: "พื้นผิว  ของ", proposed: "ตารางแสดงอุณหภูมิพื้นผิวของจุดวัดทั้งสามแห่ง",
+        reason: "ลบช่องว่างเกินในวลี อุณหภูมิพื้นผิวของจุดวัด",
+      },
+    ];
+    const academicManuscript = [
+      {
+        id: "chapter-1", title: "บทที่ 1 การวัดอุณหภูมิพื้นผิว",
+        paragraphs: [
+          { text: "หนังสือวิชาการตัวอย่างเล่มนี้ใช้ข้อมูลจำลองเพื่อสาธิตการเปรียบเทียบอุณหภูมิพื้นผิวของพื้นที่กลางแจ้งที่มีร่มเงาต่างกัน ตัวเลขทุกค่าในภาพและตารางมาจากชุดข้อมูลเดียวกัน" },
+          { changeId: "spelling" }, { changeId: "word" },
+          { text: "จำลองการวัดเวลา 13.00 น. ที่ลานคอนกรีต ทางเดินริมอาคาร และใต้แนวต้นไม้ โดยใช้วิธีวัดเดียวกันทั้งสามจุด ภาพที่ 1 สรุปผล และตารางในบทที่ 2 แสดงค่าของแต่ละจุด" },
+        ],
+        figure: {
+          key: "academicHeat", src: illustrationAssets.academicHeat,
+          width: 1120, height: 856, infographic: true,
+          caption: "ภาพที่ 1 เปรียบเทียบอุณหภูมิพื้นผิวช่วงบ่ายจากข้อมูลจำลอง",
+          alt: "ข้อมูลจำลองเวลา 13.00 น. ลานคอนกรีต 46.2 °C ทางเดินริมอาคาร 38.4 °C ใต้แนวต้นไม้ 33.6 °C ลานคอนกรีตร้อนกว่าใต้แนวต้นไม้ 12.6 °C",
+        },
+      },
+      {
+        id: "chapter-2", title: "บทที่ 2 ผลเปรียบเทียบและข้อจำกัด",
+        paragraphs: [
+          { changeId: "sentence" },
+          { text: "ทางเดินริมอาคารได้รับร่มเงาบางช่วงและมีค่าอยู่ระหว่างลานกลางแดดกับใต้แนวต้นไม้" },
+          { text: "ชุดข้อมูลนี้เปรียบเทียบจุดวัด ณ เวลาเดียว และสภาพของพื้นผิวแต่ละจุดต่างกัน จึงใช้แสดงวิธีอ่านผลเปรียบเทียบในตัวอย่างนี้" },
+          { changeId: "spacing" },
+        ],
+        table: {
+          caption: "ตารางที่ 1 อุณหภูมิพื้นผิว เวลา 13.00 น.",
+          headers: ["จุดวัด", "สภาพร่มเงา", "พื้นผิว (°C)"],
+          rows: [
+            ["ลานคอนกรีต", "แดดเต็ม", "46.2"],
+            ["ทางเดินริมอาคาร", "ร่มบางส่วน", "38.4"],
+            ["ใต้แนวต้นไม้", "ร่มไม้", "33.6"],
+          ],
+          footnote: "ชุดข้อมูลจำลองของ SiamClmt แสดงอุณหภูมิของพื้นผิว ณ เวลาที่ระบุ",
+          dataTable: true,
+        },
+      },
+      sampleManuscript[2],
+    ];
+    const academicCrossChapter = {
+      terms: {
+        title: "ใช้คำว่า อุณหภูมิพื้นผิว ให้ตรงกัน",
+        reason: "บทที่ 1 ระบุสิ่งที่วัดไว้แล้ว ทวนคำเรียกในบทสรุปให้สื่อถึงการวัดเดียวกัน",
+        evidence: ["วิธีวัดระบุว่าเก็บอุณหภูมิพื้นผิว", "ร่างสรุปผลใช้คำว่า อุณหภูมิบริเวณจุดวัด"],
+      },
+      values: {
+        title: "ทวนส่วนต่างกับค่าที่แสดงในตาราง",
+        reason: "นำค่าลานคอนกรีต 46.2 °C ลบด้วยค่าใต้แนวต้นไม้ 33.6 °C ได้ 12.6 °C",
+        evidence: ["ภาพสรุปผลระบุส่วนต่าง 12.6 °C", "ตารางผลแสดงค่าลานคอนกรีต 46.2 °C และใต้แนวต้นไม้ 33.6 °C"],
+      },
+      continuity: {
+        title: "ทวนช่วงเวลาวัดในคำสรุป",
+        reason: "วิธีวัดและตารางมีข้อมูลเวลา 13.00 น. ทวนข้อสรุปให้อยู่ในขอบเขตของข้อมูลช่วงเดียว",
+        evidence: ["วิธีวัดระบุเวลา 13.00 น. รอบเดียว", "ร่างสรุปใช้คำว่า ตลอดช่วงบ่าย"],
+      },
+    };
+    const crossChapterDetails = (check) => state.bookId === "academic" ? academicCrossChapter[check.id] : check;
     let changes = sampleChanges;
     let manuscript = sampleManuscript;
     let reference = sampleReference;
@@ -1260,7 +1365,12 @@
     const bookTitle = () => books.get(state.bookId).title;
     function loadBookContent() {
       const subject = bookSubjects[state.bookId];
-      if (!subject) {
+      if (state.bookId === "academic") {
+        changes = academicChanges;
+        manuscript = academicManuscript;
+        reference = academicReference;
+        otherReference = "ชุดข้อมูลจำลองจุดวัดอุณหภูมิของ SiamClmt";
+      } else if (!subject) {
         changes = sampleChanges;
         manuscript = sampleManuscript;
         reference = sampleReference;
@@ -1279,7 +1389,7 @@
             { text: "ข้อมูลจากการสำรวจใช้เป็นบริบทสำหรับตรวจสำนวน ชื่อ และรายละเอียดในบทถัดไป" },
           ] },
           { ...sampleManuscript[1], title: "บทที่ 2 บันทึกจากชุมชน",
-            table: { headers: ["รายการ", "ตัวอย่างที่ใช้ตรวจ"], cells: ["ข้อมูลภาคสนาม", "1 ชุด"], footnote: "รายการจำลองสำหรับตรวจการส่งออก Word" },
+            table: { headers: ["รายการ", "ตัวอย่างที่ใช้ตรวจ"], rows: [["ข้อมูลภาคสนาม", "1 ชุด"]], footnote: "รายการจำลองสำหรับตรวจการส่งออก Word" },
             paragraphs: [
               { changeId: "sentence" },
               { text: "เมื่อลองอ่านเรื่อง" + subject + "อีกครั้ง ผู้เขียนพบประเด็นที่ควรอธิบายเพิ่มเติม" },
@@ -1296,7 +1406,8 @@
         ...chapter,
         paragraphs: [...chapter.paragraphs, {
           anchor: "manuscript-evidence-" + (index + 1),
-          text: crossChapterExamples.map((item) => item.evidence[index]).join(" "),
+          text: (state.bookId === "academic" ? "บันทึกสำหรับทวนข้ามบท · " : "") +
+            crossChapterExamples.map((item) => crossChapterDetails(item).evidence[index]).join(" "),
         }],
       }));
       changesById = new Map(changes.map((change) => [change.id, change]));
@@ -1378,7 +1489,8 @@
       loadBookContent();
       const draft = bookDrafts.get(id) ?? {};
       state.formattedReference = draft.formattedReference === true;
-      state.tableCaption = typeof draft.tableCaption === "string" ? draft.tableCaption.slice(0, 120) : "";
+      state.tableCaption = typeof draft.tableCaption === "string" ? draft.tableCaption.slice(0, 120)
+        : manuscript.find((chapter) => chapter.table)?.table.caption ?? "";
       reviewedCrossChecks.clear();
       if (Array.isArray(draft.reviewedCrossChecks)) {
         for (const { id } of crossChapterExamples) {
@@ -1454,6 +1566,7 @@
       const wrapper = document.createElement("div");
       const element = document.createElement("table");
       element.className = "sample-table";
+      if (table.dataTable) element.classList.add("data-table");
       const caption = element.createCaption();
       caption.hidden = true;
       const headings = element.createTHead().insertRow();
@@ -1463,11 +1576,21 @@
         header.textContent = label;
         headings.append(header);
       }
-      const row = element.createTBody().insertRow();
-      for (const value of table.cells) row.insertCell().textContent = value;
+      const body = element.createTBody();
+      for (const values of table.rows) {
+        const row = body.insertRow();
+        values.forEach((value, index) => {
+          if (table.dataTable && index === 0) {
+            const heading = document.createElement("th");
+            heading.scope = "row";
+            heading.textContent = value;
+            row.append(heading);
+          } else row.insertCell().textContent = value;
+        });
+      }
       const marker = document.createElement("sup");
       marker.textContent = "1";
-      row.lastElementChild.append(" ", marker);
+      body.lastElementChild.lastElementChild.append(" ", marker);
       const note = document.createElement("p");
       note.className = "muted";
       note.textContent = "เชิงอรรถ 1 · " + table.footnote;
@@ -1515,7 +1638,7 @@
         }
         if (chapter.figure) {
           const figure = document.createElement("figure");
-          figure.className = "manuscript-figure";
+          figure.className = chapter.figure.infographic ? "manuscript-figure manuscript-infographic" : "manuscript-figure";
           const picture = document.createElement("img");
           Object.assign(picture, {
             alt: chapter.figure.alt,
@@ -1755,12 +1878,12 @@
       }
       byId("cross-chapter-result").hidden = !activeCrossCheck;
       if (!activeCrossCheck) return;
-      const item = activeCrossCheck;
+      const item = crossChapterDetails(activeCrossCheck);
       byId("cross-chapter-finding").textContent = item.title;
       byId("cross-chapter-reason").textContent = item.reason;
       byId("cross-evidence-1").textContent = item.evidence[0];
       byId("cross-evidence-2").textContent = item.evidence[1];
-      const reviewed = reviewedCrossChecks.has(item.id);
+      const reviewed = reviewedCrossChecks.has(activeCrossCheck.id);
       const status = byId("cross-chapter-status");
       status.classList.toggle("warn", !reviewed);
       status.classList.toggle("ok", reviewed);
@@ -2264,8 +2387,10 @@
     }
 
     function renderReference() {
-      byId("matched-reference-name").textContent = state.bookId === "river" ? "คู่มือเส้นทางริมแม่น้ำ" : "บันทึกภาคสนาม " + bookTitle();
+      byId("matched-reference-name").textContent = reference.title ??
+        (state.bookId === "river" ? "คู่มือเส้นทางริมแม่น้ำ" : "บันทึกภาคสนาม " + bookTitle());
       byId("unavailable-reference-name").textContent = otherReference;
+      byId("missing-reference-name").textContent = state.bookId === "academic" ? "แผนผังจุดวัดอุณหภูมิ" : "แผนที่ท่าเรือ";
       byId("reference-current").textContent = currentReference();
       byId("apply-reference").textContent = state.formattedReference ? "คืนรูปแบบเดิม" : "ใช้รูปแบบตามคู่มือ";
       const remaining = pendingReferenceChecks().length;
@@ -2335,7 +2460,8 @@
           const script = document.createElement("script");
           script.src = asset.replace(/\.jpg$/, "-export.js");
           script.onload = () => {
-            const encoded = key === "market" ? window.siamClmtExampleImage : window.siamClmtHousesImage;
+            const globals = { market: "siamClmtExampleImage", houses: "siamClmtHousesImage", academicHeat: "siamClmtAcademicHeatImage" };
+            const encoded = window[globals[key]];
             if (!encoded) {
               reject(new Error("Example image was not loaded"));
               return;
@@ -2412,15 +2538,34 @@
 
     function createReviewDocx(images, { clean = state.preview === "clean" } = {}) {
       const footnoteReference = '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="1"/></w:r>';
-      const cell = (runs) => `<w:tc><w:tcPr><w:tcW w:w="4400" w:type="dxa"/></w:tcPr>${paragraph(runs)}</w:tc>`;
-      const row = (cells) => `<w:tr>${cells.map(cell).join("")}</w:tr>`;
       const borders = ["top", "left", "bottom", "right", "insideH", "insideV"]
         .map((side) => `<w:${side} w:val="single" w:sz="4" w:color="D8E1EB"/>`).join("");
-      const tableXml = (table) =>
-        `<w:tbl><w:tblPr><w:tblW w:w="8800" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr>` +
-        '<w:tblGrid><w:gridCol w:w="4400"/><w:gridCol w:w="4400"/></w:tblGrid>' +
-        row(table.headers.map((header) => run(header))) +
-        row(table.cells.map((value, index) => run(value) + (index === 1 ? footnoteReference : ""))) + '</w:tbl>';
+      function tableXml(table) {
+        const widths = table.dataTable ? [3784, 2464, 2552] : [4400, 4400];
+        const row = (values, rowIndex) => {
+          const header = rowIndex === -1;
+          const fill = table.dataTable ? (header ? "245347" : rowIndex % 2 ? "EFF6F1" : "") : "";
+          const cells = values.map((value, index) => {
+            const lastColumn = index === values.length - 1;
+            const shade = fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : "";
+            let runs = run(value);
+            if (header && table.dataTable) {
+              runs = runs.replace("<w:r>", '<w:r><w:rPr><w:b/><w:bCs/><w:color w:val="FFFFFF"/></w:rPr>');
+            }
+            if (rowIndex === table.rows.length - 1 && lastColumn) runs += footnoteReference;
+            const content = paragraph(runs, table.dataTable && lastColumn ? "TableNumber" : "Normal");
+            return `<w:tc><w:tcPr><w:tcW w:w="${widths[index]}" w:type="dxa"/>${shade}</w:tcPr>${content}</w:tc>`;
+          });
+          const rowProperties = table.dataTable
+            ? `<w:trPr><w:cantSplit/>${header ? "<w:tblHeader/>" : ""}</w:trPr>` : "";
+          return `<w:tr>${rowProperties}${cells.join("")}</w:tr>`;
+        };
+        const margins = table.dataTable
+          ? '<w:tblCellMar><w:top w:w="95" w:type="dxa"/><w:left w:w="155" w:type="dxa"/><w:bottom w:w="55" w:type="dxa"/><w:right w:w="155" w:type="dxa"/></w:tblCellMar>' : "";
+        const columns = widths.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
+        return `<w:tbl><w:tblPr><w:tblW w:w="8800" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders>${margins}</w:tblPr>` +
+          `<w:tblGrid>${columns}</w:tblGrid>` + row(table.headers, -1) + table.rows.map(row).join("") + "</w:tbl>";
+      }
       const footnote = manuscript.find((chapter) => chapter.table).table.footnote;
       let paragraphs = paragraph(run(bookTitle()), "Title");
       for (const chapter of manuscript) {
@@ -2446,10 +2591,10 @@
         const imageIndex = images.findIndex((image) => image.chapterId === chapter.id);
         if (imageIndex !== -1) {
           const image = images[imageIndex];
-          paragraphs += paragraph(wordDrawing(image, imageIndex)) + paragraph(run(image.caption));
+          paragraphs += paragraph(wordDrawing(image, imageIndex), image.infographic ? "Figure" : "Normal") + paragraph(run(image.caption));
         }
         if (chapter.table) {
-          if (state.tableCaption) paragraphs += paragraph(run(state.tableCaption));
+          if (state.tableCaption) paragraphs += paragraph(run(state.tableCaption), chapter.table.dataTable ? "TableCaption" : "Normal");
           paragraphs += tableXml(chapter.table);
         }
       }
@@ -2495,7 +2640,10 @@
           '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>' +
           '<w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:eastAsia="Tahoma" w:cs="Tahoma"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="th-TH" w:bidi="th-TH"/></w:rPr></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:after="260"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="38"/><w:szCs w:val="38"/></w:rPr></w:style>' +
-          '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="180"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style></w:styles>',
+          '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="180"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
+          '<w:style w:type="paragraph" w:styleId="TableNumber"><w:name w:val="Table Number"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="right"/></w:pPr></w:style>' +
+          '<w:style w:type="paragraph" w:styleId="TableCaption"><w:name w:val="Table Caption"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>' +
+          '<w:style w:type="paragraph" w:styleId="Figure"><w:name w:val="Figure"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr></w:style></w:styles>',
       };
       for (const { key, data } of images) files["word/media/" + key + ".jpg"] = data;
       if (footnote) files["word/footnotes.xml"] = `<w:footnotes xmlns:w="${word}">` +
@@ -2610,9 +2758,16 @@
       return true;
     }
 
+    function openAcademicBook() {
+      if (location.hash !== "#academic") return false;
+      if (state.bookId !== "academic") selectBook("academic", false);
+      openManuscriptTarget(byId(manuscript[0].id), { updateUrl: false });
+      return true;
+    }
+
     function restoreRoute() {
       if (books.has(history.state?.book) && history.state.book !== state.bookId) selectBook(history.state.book, false);
-      if (openTrackExport() || openExtraDemo()) return;
+      if (openAcademicBook() || openTrackExport() || openExtraDemo()) return;
       const change = getReviewTarget(location.hash);
       if (change) {
         if (state.tab !== "review" || state.active !== change.id || !state.detailOpen) {
@@ -3080,10 +3235,11 @@
       button.disabled = true;
       status.textContent = "กำลังเตรียมไฟล์ Word";
       try {
-        const data = await loadIllustrationAsset("market");
-        if (state.bookId !== book || state.preview !== preview) return;
         const chapter = manuscript.find((chapter) => chapter.figure);
-        const image = { ...chapter.figure, key: "market", chapterId: chapter.id, data };
+        const key = chapter.figure.key ?? "market";
+        const data = await loadIllustrationAsset(key);
+        if (state.bookId !== book || state.preview !== preview) return;
+        const image = { ...chapter.figure, key, chapterId: chapter.id, data };
         downloadDocx(createReviewDocx([image]), filename);
         status.removeAttribute("data-error");
         status.textContent = "เริ่มดาวน์โหลด " + filename;
@@ -3123,7 +3279,8 @@
     byId("prefill-table-caption").addEventListener("click", () => {
       const input = byId("preflight-caption");
       input.setCustomValidity("");
-      input.value = state.bookId === "river" ? "ตารางที่ 1 ระยะเวลาเดินจากตลาดเช้าถึงท่าเรือ" : "ตารางที่ 1 รายการข้อมูลที่ใช้ประกอบการตรวจต้นฉบับ";
+      input.value = manuscript.find((chapter) => chapter.table)?.table.caption ??
+        (state.bookId === "river" ? "ตารางที่ 1 ระยะเวลาเดินจากตลาดเช้าถึงท่าเรือ" : "ตารางที่ 1 รายการข้อมูลที่ใช้ประกอบการตรวจต้นฉบับ");
       input.focus();
     });
     byId("preflight-caption-form").addEventListener("submit", (event) => {
@@ -3179,7 +3336,7 @@
     const initialChange = getReviewTarget(location.hash);
     if (initialTarget) openManuscriptTarget(initialTarget, { updateUrl: false });
     else if (initialChange) openReviewTarget(initialChange, { updateUrl: false });
-    else if (!openTrackExport() && !openExtraDemo()) showTab(routeFromHash(), { updateUrl: false, focus: false });
+    else if (!openAcademicBook() && !openTrackExport() && !openExtraDemo()) showTab(routeFromHash(), { updateUrl: false, focus: false });
   </script>
 </body>
 </html>
