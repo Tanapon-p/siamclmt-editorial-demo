@@ -325,7 +325,9 @@
     }
     .illustration-note { margin-bottom: .9rem; }
     .illustration-downloads { margin-bottom: .85rem; }
-    .illustration-downloads a { display: inline-flex; align-items: center; text-decoration: none; }
+    .illustration-downloads .tools { margin-top: .4rem; }
+    .illustration-downloads .button { display: inline-flex; align-items: center; text-decoration: none; }
+    .illustration-export-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .9rem; font-weight: 650; }
     .mobile-document-picker { display: none; }
     .document-comparison {
       display: grid;
@@ -921,9 +923,13 @@
           <button class="button primary" type="button" id="run-illustration">จำลองสร้างและฝังภาพ</button>
         </div>
         <p class="muted illustration-note" id="illustration-rule"></p>
-        <div class="tools illustration-downloads" role="group" aria-label="ดาวน์โหลดไฟล์ Word หลังฝังภาพ">
-          <a class="button" id="download-illustration-marked" href="siamclmt-demo-docx-with-mark.docx" download="siamclmt-demo-docx-with-mark.docx">ดาวน์โหลด DOCX แบบมี Mark</a>
-          <a class="button" id="download-illustration-automatic" href="siamclmt-demo-docx-without-mark.docx" download="siamclmt-demo-docx-without-mark.docx">ดาวน์โหลด DOCX แบบไม่มี Mark</a>
+        <div class="illustration-downloads">
+          <p class="muted">Mark คือจุดที่ระบุไว้ในต้นฉบับสำหรับวางภาพ</p>
+          <div class="tools" role="group" aria-label="ดาวน์โหลดไฟล์ตัวอย่างวางภาพ">
+            <a class="button" id="download-illustration-marked" href="siamclmt-demo-docx-with-mark.docx" download="siamclmt-demo-docx-with-mark.docx">ดาวน์โหลด DOCX วางภาพตามจุด Mark</a>
+            <a class="button" id="download-illustration-automatic" href="siamclmt-demo-docx-without-mark.docx" download="siamclmt-demo-docx-without-mark.docx">ดาวน์โหลด DOCX ให้ AI เลือกจุดวางภาพ</a>
+          </div>
+          <a class="illustration-export-link" id="illustration-track-export" href="#export-track">ไปหน้าส่งออก Word พร้อม Track Changes</a>
         </div>
         <details class="box upgrade-zone feature-demo" id="image-caption-demo" data-max>
           <summary>AI ร่างคำบรรยายภาพและข้อความทดแทน <span class="upgrade-badge">15,000 บาท</span></summary>
@@ -2136,7 +2142,8 @@
       byId("export-status").textContent = clean
         ? (pending ? "ดาวน์โหลดฉบับสะอาดได้เมื่อตัดสินข้อเสนอครบทุกข้อ เหลือ " + pending + " รายการ"
           : "ตัดสินข้อเสนอครบแล้ว ดาวน์โหลดฉบับสะอาดได้")
-        : (pending ? "ตรวจต่อใน Word ด้วย Track Changes" : "ตรวจข้อเสนอครบแล้ว ไฟล์จะใช้คำตัดสินล่าสุดทุกข้อ");
+        : (pending ? "ดาวน์โหลดได้ทันที ข้อเสนอที่ยังรอตรวจจะแสดงเป็นรอยแก้ใน Word"
+          : "ตัดสินข้อเสนอครบแล้ว ไฟล์ใช้คำตัดสินล่าสุดทุกข้อ");
       const download = byId("download-review-docx");
       download.textContent = clean ? "ดาวน์โหลด DOCX ฉบับสะอาด" : "ดาวน์โหลด DOCX พร้อม Track Changes";
       download.disabled = clean && pending > 0;
@@ -2552,9 +2559,16 @@
       return true;
     }
 
+    function openTrackExport() {
+      if (location.hash !== "#export-track") return false;
+      if (state.preview !== "track") showDocument("track");
+      if (state.tab !== "export") showTab("export", { updateUrl: false });
+      return true;
+    }
+
     function restoreRoute() {
       if (books.has(history.state?.book) && history.state.book !== state.bookId) selectBook(history.state.book, false);
-      if (openExtraDemo()) return;
+      if (openTrackExport() || openExtraDemo()) return;
       const change = getReviewTarget(location.hash);
       if (change) {
         if (state.tab !== "review" || state.active !== change.id || !state.detailOpen) {
@@ -3088,7 +3102,7 @@
     const initialChange = getReviewTarget(location.hash);
     if (initialTarget) openManuscriptTarget(initialTarget, { updateUrl: false });
     else if (initialChange) openReviewTarget(initialChange, { updateUrl: false });
-    else if (!openExtraDemo()) showTab(routeFromHash(), { updateUrl: false, focus: false });
+    else if (!openTrackExport() && !openExtraDemo()) showTab(routeFromHash(), { updateUrl: false, focus: false });
   </script>
 </body>
 </html>
