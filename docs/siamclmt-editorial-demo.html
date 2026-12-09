@@ -266,7 +266,8 @@
     .export-item-copy p { white-space: pre-wrap; }
     #export-download-status:not(:empty) { margin-top: .5rem; overflow-wrap: anywhere; }
     #export-download-status[data-error] { color: #713342; }
-    #export-status, #export-reference-status { margin-top: .25rem; }
+    #export-status, #export-reference-status, #export-clean-warnings { margin-top: .25rem; }
+    #export-clean-warnings { color: var(--amber); }
     .reference-list article { border-top: 1px solid var(--line); padding-block: .75rem; }
     .reference-list p { margin-top: .25rem; text-wrap: pretty; }
     .reference-list h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem; }
@@ -1001,7 +1002,6 @@
             </div>
             <textarea id="export-copy-text" aria-label="สรุปผลตรวจสำหรับคัดลอก" readonly hidden></textarea>
           </section>
-          <p class="muted" id="export-status"></p>
           <p class="muted" id="export-reference-status"></p>
           <details class="box upgrade-zone feature-demo" id="word-preflight" data-max>
             <summary>เช็กลิสต์ก่อนส่งออก Word <span class="upgrade-badge">15,000 บาท</span></summary>
@@ -1009,6 +1009,7 @@
               <ul class="outline preflight-list">
                 <li><span id="preflight-changes"></span><button class="button" id="preflight-review-link" type="button">ไปที่รายการแก้ไข</button></li>
                 <li><span id="preflight-references"></span><button class="button" id="preflight-reference-link" type="button">ไปที่อ้างอิง</button></li>
+                <li><span id="preflight-cross-chapter"></span><button class="button" id="preflight-cross-chapter-link" type="button">ดูผลตรวจข้ามบท</button></li>
                 <li><span id="preflight-table" role="status"></span><a class="button" href="#manuscript-table">ดูตารางในต้นฉบับ</a></li>
               </ul>
               <form class="edit-form" id="preflight-caption-form">
@@ -1018,8 +1019,10 @@
               </form>
             </div>
           </details>
+          <p class="muted" id="export-status" role="status"></p>
+          <p class="muted" id="export-clean-warnings" hidden></p>
           <div class="tools">
-            <button class="button primary" type="button" id="download-review-docx" aria-describedby="export-status export-reference-status"></button>
+            <button class="button primary" type="button" id="download-review-docx" aria-describedby="export-status export-clean-warnings"></button>
             <button class="button" type="button" id="review-pending">ดูข้อที่รอตรวจ</button>
             <button class="button" type="button" id="export-references">ดูอ้างอิงที่ค้าง</button>
           </div>
@@ -1393,6 +1396,26 @@
       }
     }
 
+    function restoreIllustration(draft) {
+      if (Object.hasOwn(illustrationScenarios, draft?.scenario)) illustration.scenario = draft.scenario;
+      for (const [scenario, { positions }] of Object.entries(illustrationScenarios)) {
+        if (Array.isArray(draft?.completed) && draft.completed.includes(scenario)) illustration.completed.add(scenario);
+        const captions = new Map();
+        for (const id of positions) {
+          const saved = draft?.captions?.[scenario]?.[id];
+          if (typeof saved?.caption === "string" && saved.caption.trim() && saved.caption.length <= 120
+            && typeof saved.alt === "string" && saved.alt.trim() && saved.alt.length <= 160) {
+            captions.set(id, { caption: saved.caption, alt: saved.alt });
+          }
+        }
+        if (captions.size) {
+          illustration.captions.set(scenario, captions);
+          illustration.completed.add(scenario);
+        }
+      }
+      showMobileDocument(illustration.completed.has(illustration.scenario) ? "after" : "before");
+    }
+
     function restoreDraft() {
       let stored;
       try {
@@ -1400,6 +1423,7 @@
       } catch {
         // Storage may be disabled or contain an unreadable draft.
       }
+      restoreIllustration(stored?.illustration);
       const drafts = stored?.books;
       for (const id of books.keys()) {
         if (drafts?.[id]) bookDrafts.set(id, drafts[id]);
@@ -1563,6 +1587,12 @@
       try {
         localStorage.setItem(draftKey, JSON.stringify({
           mode: state.mode, bookId: state.bookId, books: Object.fromEntries(bookDrafts),
+          illustration: {
+            scenario: illustration.scenario,
+            completed: [...illustration.completed],
+            captions: Object.fromEntries(Array.from(illustration.captions, ([scenario, captions]) =>
+              [scenario, Object.fromEntries(captions)])),
+          },
         }));
       } catch {
         // Keep working in the current tab when storage is unavailable.
@@ -1722,6 +1752,10 @@
       byId("cross-chapter-decision").textContent = reviewed ? "คืนเป็นรอทวน" : "ทำเครื่องหมายว่าทวนแล้ว";
     }
 
+    function pendingCrossChapterChecks() {
+      return crossChapterExamples.filter(({ id }) => !reviewedCrossChecks.has(id));
+    }
+
     function approvedIllustrationCaption(id) {
       return illustration.captions.get(illustration.scenario)?.get(id);
     }
@@ -1779,6 +1813,9 @@
     }
 
     function renderIllustration() {
+      for (const button of scenarioButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.imageScenario === illustration.scenario));
+      }
       const selected = illustrationScenarios[illustration.scenario];
       const complete = illustration.completed.has(illustration.scenario);
       byId("illustration-rule").textContent = selected.description;
@@ -1820,15 +1857,25 @@
       if (!complete) return;
       const selector = byId("caption-image");
       const id = selector.value;
-      selector.replaceChildren(...positions.map((position) =>
-        new Option(sampleSections.find((sample) => sample.id === position).title, position)));
-      if (positions.includes(id)) selector.value = id;
       const approved = illustration.captions.get(illustration.scenario);
+      selector.replaceChildren(...positions.map((position) => {
+        const sample = sampleSections.find((sample) => sample.id === position);
+        const label = approved?.has(position) ? sample.title + " · ยืนยันแล้ว" : sample.title;
+        return new Option(label, position);
+      }));
+      if (positions.includes(id)) selector.value = id;
+      else if (approved?.size) selector.value = approved.keys().next().value;
+      updateCaptionAction();
       const count = approved?.size ?? 0;
       byId("caption-workflow-status").textContent = count
         ? "ยืนยันคำบรรยายแล้ว " + count + " จาก " + positions.length + " ภาพ"
         : "เลือกภาพแล้วกดจำลองร่างด้วย AI";
       byId("caption-export-tools").hidden = count === 0;
+    }
+
+    function updateCaptionAction() {
+      byId("draft-image-caption").textContent = approvedIllustrationCaption(byId("caption-image").value)
+        ? "แก้คำบรรยายที่ยืนยันแล้ว" : "จำลองร่างด้วย AI";
     }
 
     function getDecision(change) {
@@ -2087,17 +2134,35 @@
       byId("clean-preview").setAttribute("aria-pressed", String(clean));
       byId("preview-title").textContent = clean ? "ตัวอย่างฉบับสะอาด" : "ตัวอย่าง Track Changes";
       byId("export-status").textContent = clean
-        ? (pending ? "ตัดสินรายการที่รอตรวจอีก " + pending + " รายการก่อนดาวน์โหลดฉบับสะอาด" : "ตรวจข้อเสนอครบแล้ว พร้อมดาวน์โหลดฉบับสะอาด")
+        ? (pending ? "ดาวน์โหลดฉบับสะอาดได้เมื่อตัดสินข้อเสนอครบทุกข้อ เหลือ " + pending + " รายการ"
+          : "ตัดสินข้อเสนอครบแล้ว ดาวน์โหลดฉบับสะอาดได้")
         : (pending ? "ตรวจต่อใน Word ด้วย Track Changes" : "ตรวจข้อเสนอครบแล้ว ไฟล์จะใช้คำตัดสินล่าสุดทุกข้อ");
-      byId("download-review-docx").textContent = clean ? "ดาวน์โหลด DOCX ฉบับสะอาด" : "ดาวน์โหลด DOCX พร้อม Track Changes";
-      byId("download-review-docx").disabled = clean && pending > 0;
+      const download = byId("download-review-docx");
+      download.textContent = clean ? "ดาวน์โหลด DOCX ฉบับสะอาด" : "ดาวน์โหลด DOCX พร้อม Track Changes";
+      download.disabled = clean && pending > 0;
+      download.setAttribute("aria-describedby", clean ? "export-status export-clean-warnings" : "export-status export-reference-status");
       byId("review-pending").hidden = pending === 0;
       const pendingReferences = pendingReferenceChecks().length;
+      const pendingCross = pendingCrossChapterChecks().length;
+      const notices = [];
+      if (pendingReferences) notices.push("อ้างอิงค้าง " + pendingReferences + " รายการ");
+      if (state.mode === "max") {
+        if (pendingCross) notices.push("รอทวนข้ามบท " + pendingCross + " รายการ");
+        if (!state.tableCaption) notices.push("ตารางขาดคำบรรยาย");
+      }
+      const warning = byId("export-clean-warnings");
+      warning.hidden = !clean || !notices.length;
+      warning.textContent = notices.length ? "ตรวจต่อหลังดาวน์โหลดได้ · " + notices.join(" · ") : "";
       byId("export-references").hidden = pendingReferences === 0;
       byId("export-reference-status").textContent = pendingReferences
         ? "อ้างอิงยังต้องตรวจ " + pendingReferences + " รายการ" : "ตรวจอ้างอิงครบแล้ว";
       byId("preflight-changes").textContent = pending ? "ข้อเสนอค้าง " + pending + " รายการ" : "ทวนข้อเสนอครบแล้ว";
       byId("preflight-references").textContent = byId("export-reference-status").textContent;
+      const totalCross = crossChapterExamples.length;
+      byId("preflight-cross-chapter").textContent = pendingCross
+        ? "ทวนข้ามบทแล้ว " + (totalCross - pendingCross) + " จาก " + totalCross + " รายการ"
+        : "ทวนผลตรวจข้ามบทครบ " + totalCross + " รายการ";
+      byId("preflight-cross-chapter-link").textContent = pendingCross ? "ไปทวนข้ามบท" : "ดูผลตรวจข้ามบท";
       byId("preflight-review-link").hidden = pending === 0;
       byId("preflight-reference-link").hidden = pendingReferences === 0;
       byId("preflight-table").textContent = state.tableCaption ? "ตารางมีคำบรรยายแล้ว" : "ตารางบทที่ 2 ขาดคำบรรยาย";
@@ -2538,6 +2603,7 @@
       if (!reviewedCrossChecks.delete(id)) reviewedCrossChecks.add(id);
       persistDraft();
       renderCrossChapter();
+      renderExport();
     });
 
     byId("close-manuscript-review").addEventListener("click", () => closeManuscriptReview());
@@ -2594,9 +2660,7 @@
     for (const button of scenarioButtons) {
       button.addEventListener("click", () => {
         illustration.scenario = button.dataset.imageScenario;
-        for (const choice of scenarioButtons) {
-          choice.setAttribute("aria-pressed", String(choice === button));
-        }
+        persistDraft();
         byId("feedback").hidden = true;
         byId("caption-editor").hidden = true;
         byId("caption-download-status").textContent = "";
@@ -2606,6 +2670,7 @@
     }
     byId("run-illustration").addEventListener("click", () => {
       illustration.completed.add(illustration.scenario);
+      persistDraft();
       renderIllustration();
       showMobileDocument("after");
       const count = illustrationScenarios[illustration.scenario].positions.length;
@@ -2619,6 +2684,7 @@
 
     byId("caption-image").addEventListener("change", () => {
       byId("caption-editor").hidden = true;
+      updateCaptionAction();
     });
     byId("draft-image-caption").addEventListener("click", () => {
       const id = byId("caption-image").value;
@@ -2644,6 +2710,7 @@
       const key = illustration.scenario;
       if (!illustration.captions.has(key)) illustration.captions.set(key, new Map());
       illustration.captions.get(key).set(byId("caption-image").value, { caption: caption.value.trim(), alt: alt.value.trim() });
+      persistDraft();
       renderIllustration();
       showMobileDocument("after");
       byId("download-caption-docx").focus({ preventScroll: true });
@@ -2957,6 +3024,11 @@
     });
     byId("preflight-review-link").addEventListener("click", () => byId("review-pending").click());
     byId("preflight-reference-link").addEventListener("click", () => byId("export-references").click());
+    byId("preflight-cross-chapter-link").addEventListener("click", () => {
+      const check = pendingCrossChapterChecks()[0] ?? crossChapterExamples[0];
+      history.pushState({ book: state.bookId }, "", "#cross-chapter-" + check.id);
+      openExtraDemo();
+    });
     byId("prefill-table-caption").addEventListener("click", () => {
       const input = byId("preflight-caption");
       input.setCustomValidity("");
