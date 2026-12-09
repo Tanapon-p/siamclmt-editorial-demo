@@ -447,8 +447,7 @@
     .app-rail .navigation button:hover { background: #28476d; color: var(--paper); }
     .app-rail .navigation button[aria-current="page"] { background: #e9f1ff; color: #173d75; border-color: transparent; }
     .app-rail .navigation button:focus-visible, .rail-footer .picker button:focus-visible { outline-color: #aed0ff; }
-    .rail-book { padding-block: .48rem; border-top: 1px solid #4a6485; margin-top: .4rem; }
-    #rail-book-name { color: #ccdaef; font-size: .78rem; overflow-wrap: anywhere; padding: .3rem .55rem; }
+    .rail-book { padding: .55rem 0 .48rem; border-top: 1px solid #4a6485; margin-top: .4rem; }
     .rail-footer { border-top: 1px solid #4a6485; margin-block-start: auto; padding-top: .65rem; }
     .rail-footer .picker { display: grid; padding: 0; background: transparent; border: 0; gap: .22rem; }
     .rail-footer .picker button {
@@ -528,7 +527,6 @@
           <button type="button" data-tab="registry" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9h17M8 13h8m-8 3h5"/></svg><span>ทะเบียนต้นฉบับ</span></button>
         </div>
         <div class="rail-book">
-          <p id="rail-book-name">เลือกต้นฉบับจากทะเบียน</p>
           <div class="nav-group" role="group" aria-label="งานรายเล่ม">
           <button type="button" data-tab="workspace"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg><span>ต้นฉบับ</span></button>
           <button type="button" data-tab="review"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 1.8 1.8L9 5.6M12 7h8M4 13l1.8 1.8L9 11.6M12 13h8M12 19h8"/></svg><span>รายการแก้ไข</span></button>
@@ -1471,7 +1469,6 @@
     function renderWorkspace() {
       const opened = state.manuscript !== "closed";
       const book = books.get(state.bookId);
-      byId("rail-book-name").textContent = opened ? book.title : "เลือกต้นฉบับจากทะเบียน";
       byId("document-name").textContent = book.title + ".docx";
       byId("document-owner").textContent = "ต้นฉบับตัวอย่าง · ฉบับที่ 2 · " + book.owner;
       byId("demo-actions").hidden = !bookDrafts.size && !opened && state.mode === "phase";
