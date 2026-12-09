@@ -270,6 +270,28 @@
     .reference-list article { border-top: 1px solid var(--line); padding-block: .75rem; }
     .reference-list p { margin-top: .25rem; text-wrap: pretty; }
     .reference-list h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem; }
+    .feature-demo { margin-block: .75rem; }
+    .feature-demo > summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-weight: 730; }
+    .feature-demo summary .upgrade-badge { margin-inline-start: .45rem; }
+    .feature-demo .feature-body { display: grid; gap: .65rem; padding-block-start: .55rem; }
+    .mock-options .button { text-align: start; }
+    .mock-options .button[aria-pressed="true"] { background: var(--wash); color: var(--accent); border-color: #9ab4dd; }
+    .evidence-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .55rem; }
+    .evidence-pair blockquote { margin: 0; font-size: .94rem; }
+    .evidence-pair .box { margin: 0; }
+    .evidence-pair p { margin-block: .35rem; }
+    .evidence-pair a, .preflight-list a { display: inline-flex; align-items: center; }
+    .preflight-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .65rem; }
+    .sample-table caption { text-align: start; margin-block-end: .35rem; font-weight: 690; }
+    #manuscript-table { scroll-margin-block-start: 1rem; }
+    #caption-editor { margin-top: 0; }
+    #caption-editor label { flex: 1 1 13rem; }
+    #caption-editor textarea {
+      width: 100%; min-width: 0; padding: .4rem .5rem; border: 1px solid #becce0;
+      border-radius: .38rem; background: var(--paper); color: var(--ink);
+      font: inherit; font-size: .9rem; resize: vertical;
+    }
+    @media (max-width: 43rem) { #caption-editor textarea { font-size: 1rem; } }
     .sample-sheet {
       border-top: 1px solid var(--line); max-width: 47rem;
       padding-top: .85rem; margin-top: 1rem; line-height: 1.8;
@@ -757,6 +779,34 @@
           <p class="muted" id="round-result">บทที่ 1 ตรวจครบ · บทที่ 2 พร้อมทดลองตรวจซ้ำ</p>
           <button class="button space" type="button" id="rerun-chapter">จำลองตรวจซ้ำบทที่ 2</button>
         </div>
+        <details class="box upgrade-zone feature-demo" id="cross-chapter-demo" data-max>
+          <summary>ตรวจเปรียบเทียบข้ามบท</summary>
+          <div class="feature-body">
+            <div class="tools mock-options" id="cross-chapter-options" role="group" aria-label="เลือกงานตรวจข้ามบท"></div>
+            <div class="feature-body" id="cross-chapter-result" hidden>
+              <div>
+                <h3 id="cross-chapter-finding" tabindex="-1"></h3>
+                <p class="muted" id="cross-chapter-reason"></p>
+              </div>
+              <div class="evidence-pair">
+                <article class="box">
+                  <h4>บทที่ 1</h4>
+                  <blockquote id="cross-evidence-1"></blockquote>
+                  <a class="button" href="#manuscript-evidence-1">ไปยังย่อหน้าในบทที่ 1</a>
+                </article>
+                <article class="box">
+                  <h4>บทที่ 2</h4>
+                  <blockquote id="cross-evidence-2"></blockquote>
+                  <a class="button" href="#manuscript-evidence-2">ไปยังย่อหน้าในบทที่ 2</a>
+                </article>
+              </div>
+              <div class="tools">
+                <button class="button" type="button" id="cross-chapter-decision">ทำเครื่องหมายว่าทวนแล้ว</button>
+                <span class="tag warn" id="cross-chapter-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="review-grid">
           <div>
             <div class="filters">
@@ -874,6 +924,28 @@
           <a class="button" id="download-illustration-marked" href="siamclmt-demo-docx-with-mark.docx" download="siamclmt-demo-docx-with-mark.docx">ดาวน์โหลด DOCX แบบมี Mark</a>
           <a class="button" id="download-illustration-automatic" href="siamclmt-demo-docx-without-mark.docx" download="siamclmt-demo-docx-without-mark.docx">ดาวน์โหลด DOCX แบบไม่มี Mark</a>
         </div>
+        <details class="box upgrade-zone feature-demo" id="image-caption-demo" data-max>
+          <summary>AI ร่างคำบรรยายภาพและข้อความทดแทน <span class="upgrade-badge">15,000 บาท</span></summary>
+          <div class="feature-body">
+            <p class="muted" id="caption-start-hint">กดจำลองสร้างและฝังภาพก่อนเริ่มร่างคำบรรยาย</p>
+            <div id="caption-actions" class="feature-body" hidden>
+              <div class="filters">
+                <label>ภาพที่จะแก้คำบรรยาย <select id="caption-image"></select></label>
+                <button type="button" class="button" id="draft-image-caption">จำลองร่างด้วย AI</button>
+              </div>
+              <form class="edit-form" id="caption-editor" hidden>
+                <label>คำบรรยายใต้ภาพ <input id="image-caption-value" type="text" maxlength="120" required></label>
+                <label>ข้อความทดแทนภาพ (Alt text) <textarea id="image-alt-value" rows="2" maxlength="160" required></textarea></label>
+                <button class="button primary" type="submit">ยืนยันคำบรรยายและข้อความทดแทน</button>
+              </form>
+              <p class="muted" id="caption-workflow-status" role="status"></p>
+              <div class="tools" id="caption-export-tools" hidden>
+                <button class="button" type="button" id="download-caption-docx">ดาวน์โหลด Word พร้อมคำบรรยายที่ยืนยัน</button>
+                <p class="muted" id="caption-download-status" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="tools mobile-document-picker" role="group" aria-label="มุมมองตัวอย่าง DOCX บนมือถือ">
           <button class="button" type="button" data-document-preview="before" aria-controls="illustration-before" aria-pressed="true">ก่อนฝังภาพ</button>
           <button class="button" type="button" data-document-preview="after" aria-controls="illustration-result" aria-pressed="false">หลังฝังภาพ</button>
@@ -931,6 +1003,21 @@
           </section>
           <p class="muted" id="export-status"></p>
           <p class="muted" id="export-reference-status"></p>
+          <details class="box upgrade-zone feature-demo" id="word-preflight" data-max>
+            <summary>เช็กลิสต์ก่อนส่งออก Word <span class="upgrade-badge">15,000 บาท</span></summary>
+            <div class="feature-body">
+              <ul class="outline preflight-list">
+                <li><span id="preflight-changes"></span><button class="button" id="preflight-review-link" type="button">ไปที่รายการแก้ไข</button></li>
+                <li><span id="preflight-references"></span><button class="button" id="preflight-reference-link" type="button">ไปที่อ้างอิง</button></li>
+                <li><span id="preflight-table" role="status"></span><a class="button" href="#manuscript-table">ดูตารางในต้นฉบับ</a></li>
+              </ul>
+              <form class="edit-form" id="preflight-caption-form">
+                <label>คำบรรยายตาราง <input id="preflight-caption" type="text" maxlength="120" required></label>
+                <button class="button" type="button" id="prefill-table-caption">ใช้คำบรรยายตัวอย่าง</button>
+                <button class="button" type="submit">บันทึกคำบรรยาย</button>
+              </form>
+            </div>
+          </details>
           <div class="tools">
             <button class="button primary" type="button" id="download-review-docx" aria-describedby="export-status export-reference-status"></button>
             <button class="button" type="button" id="review-pending">ดูข้อที่รอตรวจ</button>
@@ -1069,7 +1156,33 @@
       original: "คู่มือเส้นทางริมแม่น้ำ ทีมสำรวจ 2568",
       formatted: "ทีมสำรวจ. (2568). คู่มือเส้นทางริมแม่น้ำ.",
     };
-    const illustration = { scenario: "marked", completed: new Set() };
+    const illustration = { scenario: "marked", completed: new Set(), captions: new Map() };
+    const captionExamples = {
+      market: { caption: "แผงค้าตลาดเช้าริมแม่น้ำก่อนถึงท่าเรือ", alt: "คนขายและผู้ซื้อยืนริมแผงผักใต้ชายคาไม้ มีเรือจอดและชุมชนอีกฝั่งแม่น้ำ" },
+      houses: { caption: "เรือนไม้สองชั้นริมทางเดินชุมชน", alt: "เรือนไม้เรียงตามทางเดินเลียบแม่น้ำ มีบานเกล็ดและกันสาดยื่นเหนือทางเดิน" },
+    };
+    const crossChapterExamples = [
+      {
+        id: "terms", label: "ตรวจชื่อเฉพาะและคำทับศัพท์ข้ามบท", price: 18000,
+        title: "ท่าเรือชุมชนใช้ชื่อสองแบบ",
+        reason: "ทั้งสองบทกล่าวถึงปลายทางเดียวกัน ลองเลือกชื่อมาตรฐานให้ตรงกับคลังคำของเล่ม",
+        evidence: ["คู่มือใช้ชื่อ «ท่าเรือชุมชน» เป็นปลายทางของเส้นทางนี้", "ทีมสำรวจบันทึกปลายทางของเส้นทางเดียวกันว่า «ท่าน้ำชุมชน»"],
+      },
+      {
+        id: "values", label: "เตือนตัวเลข วันที่ และหน่วยที่ไม่ตรงกัน", price: 20000,
+        title: "ระยะทางจากตลาดถึงจุดขึ้นเรือต่างกัน",
+        reason: "ตรวจว่าใช้จุดเริ่มและจุดสิ้นสุดเดียวกันก่อนยืนยันระยะทาง",
+        evidence: ["ระยะเดินจากตลาดถึงจุดขึ้นเรือ 2.5 กิโลเมตร", "ระยะทางจากตลาดถึงจุดขึ้นเรือตามบันทึกอีกบทคือ 3 กิโลเมตร"],
+      },
+      {
+        id: "continuity", label: "ตรวจความต่อเนื่องของเนื้อหาข้ามบท", price: 30000,
+        title: "สถานะสะพานในเช้าวันสำรวจขัดกัน",
+        reason: "ตรวจว่าเป็นสะพานเดียวกันและเหตุการณ์เกิดเช้าวันเดียวกัน แล้วจึงคุยกับผู้เขียนว่าควรแก้จุดใด",
+        evidence: ["สะพานไม้ปิดซ่อมตลอดช่วงเช้าของวันสำรวจ", "ทีมข้ามสะพานไม้ไปอีกฝั่งได้ตั้งแต่เช้าของวันสำรวจเดียวกัน"],
+      },
+    ];
+    const reviewedCrossChecks = new Set();
+    let activeCrossCheck;
     const illustrationAssets = {
       market: "siamclmt-assets/market.jpg",
       houses: "siamclmt-assets/houses.jpg",
@@ -1160,6 +1273,13 @@
           formatted: "ทีมสำรวจ. (2568). บันทึกภาคสนาม " + bookTitle() + "." };
         otherReference = "บันทึกประกอบการตรวจ " + bookTitle();
       }
+      manuscript = manuscript.map((chapter, index) => !chapter.paragraphs ? chapter : ({
+        ...chapter,
+        paragraphs: [...chapter.paragraphs, {
+          anchor: "manuscript-evidence-" + (index + 1),
+          text: crossChapterExamples.map((item) => item.evidence[index]).join(" "),
+        }],
+      }));
       changesById = new Map(changes.map((change) => [change.id, change]));
     }
     const sampleSections = [
@@ -1204,8 +1324,11 @@
         [20000, "ยอมรับหลายรายการจากผลที่กรอง"],
         [10000, "ดูผลตรวจแยกตามบทจากสถานะที่บันทึกไว้"],
         [25000, "ตรวจซ้ำเฉพาะบทที่ติดขัดและใช้ผลบทอื่นต่อได้"],
+        ...crossChapterExamples.map(({ price, label }) => [price, label]),
       ],
+      illustration: [[15000, "AI ร่างคำบรรยายภาพและข้อความทดแทน"]],
       export: [
+        [15000, "เช็กลิสต์ก่อนส่งออก Word"],
         [25000, "ส่งเรื่องผ่านการอนุมัติสองขั้น"],
         [25000, "ส่งกลับแก้ไขและดูประวัติคำตัดสิน"],
       ],
@@ -1236,6 +1359,13 @@
       loadBookContent();
       const draft = bookDrafts.get(id) ?? {};
       state.formattedReference = draft.formattedReference === true;
+      state.tableCaption = typeof draft.tableCaption === "string" ? draft.tableCaption.slice(0, 120) : "";
+      reviewedCrossChecks.clear();
+      if (Array.isArray(draft.reviewedCrossChecks)) {
+        for (const { id } of crossChapterExamples) {
+          if (draft.reviewedCrossChecks.includes(id)) reviewedCrossChecks.add(id);
+        }
+      }
       reviewedReferences.clear();
       if (Array.isArray(draft.reviewedReferences)) {
         for (const item of referenceChecks) {
@@ -1284,6 +1414,8 @@
       const wrapper = document.createElement("div");
       const element = document.createElement("table");
       element.className = "sample-table";
+      const caption = element.createCaption();
+      caption.hidden = true;
       const headings = element.createTHead().insertRow();
       for (const label of table.headers) {
         const header = document.createElement("th");
@@ -1335,8 +1467,8 @@
           const line = document.createElement("p");
           line.className = "manuscript-paragraph";
           line.textContent = item.text ?? changesById.get(item.changeId).original;
-          if (item.changeId) {
-            line.id = "manuscript-" + item.changeId;
+          if (item.changeId || item.anchor) {
+            line.id = item.anchor ?? "manuscript-" + item.changeId;
             line.tabIndex = -1;
           }
           body.append(line);
@@ -1357,13 +1489,26 @@
           body.append(figure);
         }
         if (chapter.table) {
-          body.append(makeManuscriptTable(chapter.table));
+          const table = makeManuscriptTable(chapter.table);
+          table.id = "manuscript-table";
+          table.tabIndex = -1;
+          body.append(table);
           byId("export-table-preview").append(makeManuscriptTable(chapter.table));
         }
         section.append(title, body);
         byId("manuscript-reader").append(section);
       }
       showManuscriptSection(byId(manuscript[0].id));
+      byId("preflight-caption").value = state.tableCaption;
+      renderTableCaptions();
+      renderCrossChapter();
+    }
+
+    function renderTableCaptions() {
+      for (const caption of document.querySelectorAll(".sample-table caption")) {
+        caption.textContent = state.tableCaption;
+        caption.hidden = !state.tableCaption;
+      }
     }
 
     function showManuscriptSection(target) {
@@ -1410,7 +1555,7 @@
     function persistDraft() {
       bookDrafts.set(state.bookId, {
         formattedReference: state.formattedReference, reviewedReferences: [...reviewedReferences],
-        manuscript: state.manuscript,
+        tableCaption: state.tableCaption, reviewedCrossChecks: [...reviewedCrossChecks], manuscript: state.manuscript,
         preview: state.preview, active: state.active,
         decisions: Object.fromEntries(decisions), proposalDrafts: Object.fromEntries(proposalDrafts),
         manuscriptHighlights: state.manuscriptHighlights, approval: { ...state.approval }, approvalLog: [...state.approvalLog],
@@ -1543,6 +1688,44 @@
       byId("mode-preview-list").replaceChildren(...lines);
     }
 
+    const crossCheckButtons = crossChapterExamples.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button";
+      button.setAttribute("aria-controls", "cross-chapter-result");
+      button.textContent = item.label + " · " + format.format(item.price) + " บาท";
+      button.addEventListener("click", () => {
+        activeCrossCheck = item;
+        renderCrossChapter();
+        byId("cross-chapter-finding").focus();
+      });
+      return button;
+    });
+    byId("cross-chapter-options").append(...crossCheckButtons);
+
+    function renderCrossChapter() {
+      for (const [index, button] of crossCheckButtons.entries()) {
+        button.setAttribute("aria-pressed", String(crossChapterExamples[index] === activeCrossCheck));
+      }
+      byId("cross-chapter-result").hidden = !activeCrossCheck;
+      if (!activeCrossCheck) return;
+      const item = activeCrossCheck;
+      byId("cross-chapter-finding").textContent = item.title;
+      byId("cross-chapter-reason").textContent = item.reason;
+      byId("cross-evidence-1").textContent = item.evidence[0];
+      byId("cross-evidence-2").textContent = item.evidence[1];
+      const reviewed = reviewedCrossChecks.has(item.id);
+      const status = byId("cross-chapter-status");
+      status.classList.toggle("warn", !reviewed);
+      status.classList.toggle("ok", reviewed);
+      status.textContent = reviewed ? "ทวนแล้ว" : "รอบรรณาธิการทวน";
+      byId("cross-chapter-decision").textContent = reviewed ? "คืนเป็นรอทวน" : "ทำเครื่องหมายว่าทวนแล้ว";
+    }
+
+    function approvedIllustrationCaption(id) {
+      return illustration.captions.get(illustration.scenario)?.get(id);
+    }
+
     function illustrationPage(output) {
       const isMarked = illustration.scenario === "marked";
       const positions = illustrationScenarios[illustration.scenario].positions;
@@ -1567,13 +1750,19 @@
           figure.dataset.positionSource = isMarked ? "mark" : "ai";
           const picture = document.createElement("img");
           picture.src = illustrationAssets[sample.id];
-          picture.alt = sample.caption;
+          const approved = approvedIllustrationCaption(sample.id);
+          picture.alt = approved?.alt ?? sample.caption;
           const caption = document.createElement("figcaption");
           const location = document.createElement("strong");
           location.textContent = (isMarked ? "ฝังตาม Mark" : "AI เลือกจุดนี้") + " · " + sample.title;
           const note = document.createElement("span");
           note.textContent = isMarked ? sample.caption : sample.reason;
           caption.append(location, note);
+          if (approved) {
+            const approvedText = document.createElement("span");
+            approvedText.textContent = approved.caption;
+            caption.append(approvedText);
+          }
           figure.append(picture, caption);
           section.append(figure);
         } else if (isMarked) {
@@ -1622,6 +1811,24 @@
         after.replaceChildren(note);
       }
       byId("run-illustration").textContent = complete ? "รัน Workflow ตัวอย่างอีกครั้ง" : "จำลองสร้างและฝังภาพ";
+      renderCaptionControls(complete, selected.positions);
+    }
+
+    function renderCaptionControls(complete, positions) {
+      byId("caption-start-hint").hidden = complete;
+      byId("caption-actions").hidden = !complete;
+      if (!complete) return;
+      const selector = byId("caption-image");
+      const id = selector.value;
+      selector.replaceChildren(...positions.map((position) =>
+        new Option(sampleSections.find((sample) => sample.id === position).title, position)));
+      if (positions.includes(id)) selector.value = id;
+      const approved = illustration.captions.get(illustration.scenario);
+      const count = approved?.size ?? 0;
+      byId("caption-workflow-status").textContent = count
+        ? "ยืนยันคำบรรยายแล้ว " + count + " จาก " + positions.length + " ภาพ"
+        : "เลือกภาพแล้วกดจำลองร่างด้วย AI";
+      byId("caption-export-tools").hidden = count === 0;
     }
 
     function getDecision(change) {
@@ -1889,6 +2096,11 @@
       byId("export-references").hidden = pendingReferences === 0;
       byId("export-reference-status").textContent = pendingReferences
         ? "อ้างอิงยังต้องตรวจ " + pendingReferences + " รายการ" : "ตรวจอ้างอิงครบแล้ว";
+      byId("preflight-changes").textContent = pending ? "ข้อเสนอค้าง " + pending + " รายการ" : "ทวนข้อเสนอครบแล้ว";
+      byId("preflight-references").textContent = byId("export-reference-status").textContent;
+      byId("preflight-review-link").hidden = pending === 0;
+      byId("preflight-reference-link").hidden = pendingReferences === 0;
+      byId("preflight-table").textContent = state.tableCaption ? "ตารางมีคำบรรยายแล้ว" : "ตารางบทที่ 2 ขาดคำบรรยาย";
       byId("export-download-status").textContent = "";
       byId("export-download-status").removeAttribute("data-error");
       byId("preview-reference").textContent = "อ้างอิงท้ายเล่ม · " + currentReference();
@@ -2011,52 +2223,79 @@
       return new Blob([...localEntries, ...directory, end.buffer], { type: docxMime });
     }
 
-    let exampleImageRequest;
-    function loadExampleImage() {
-      if (exampleImageRequest) return exampleImageRequest;
-      if (location.protocol === "file:") {
-        exampleImageRequest = new Promise((resolve, reject) => {
+    const illustrationImageRequests = new Map();
+    function loadIllustrationAsset(key) {
+      if (illustrationImageRequests.has(key)) return illustrationImageRequests.get(key);
+      const asset = illustrationAssets[key];
+      const request = location.protocol === "file:"
+        ? new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "siamclmt-assets/market-export.js";
+          script.src = asset.replace(/\.jpg$/, "-export.js");
           script.onload = () => {
-            if (!window.siamClmtExampleImage) {
+            const encoded = key === "market" ? window.siamClmtExampleImage : window.siamClmtHousesImage;
+            if (!encoded) {
               reject(new Error("Example image was not loaded"));
               return;
             }
-            resolve(Uint8Array.from(atob(window.siamClmtExampleImage), (char) => char.charCodeAt(0)));
+            resolve(Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0)));
           };
           script.onerror = reject;
           document.head.append(script);
-        });
-      } else {
-        exampleImageRequest = fetch(illustrationAssets.market).then(async (response) => {
+        })
+        : fetch(asset).then(async (response) => {
           if (!response.ok) throw new Error("Example image was not loaded");
           return new Uint8Array(await response.arrayBuffer());
         });
-      }
-      exampleImageRequest.catch(() => { exampleImageRequest = undefined; });
-      return exampleImageRequest;
+      illustrationImageRequests.set(key, request);
+      request.catch(() => illustrationImageRequests.delete(key));
+      return request;
+    }
+
+    function downloadDocx(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    }
+
+    function escapeWordText(value) {
+      return value.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    const thaiWords = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("th", { granularity: "word" }) : null;
+    function run(value, tag = "t") {
+      const words = thaiWords ? Array.from(thaiWords.segment(value), ({ segment }) => segment) : [value];
+      const spaced = words.map((part, index) => (
+        /[\p{Script=Thai}]$/u.test(words[index - 1] || "") && /^[\p{Script=Thai}]/u.test(part)
+          ? "\u200b" + part : part
+      )).join("");
+      return `<w:r><w:${tag} xml:space="preserve">${escapeWordText(spaced)}</w:${tag}></w:r>`;
+    }
+
+    function paragraph(runs, style = "Normal") {
+      return `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs}</w:p>`;
+    }
+    function wordDrawing(image, index) {
+      const width = 4320000;
+      const height = Math.round(width * image.height / image.width);
+      const alt = escapeWordText(image.alt).replaceAll('"', "&quot;");
+      return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+        `<wp:extent cx="${width}" cy="${height}"/><wp:docPr id="${index + 1}" name="${image.key}" descr="${alt}"/>` +
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+        `<pic:pic><pic:nvPicPr><pic:cNvPr id="${index + 1}" name="${image.key}.jpg"/><pic:cNvPicPr/></pic:nvPicPr>` +
+        `<pic:blipFill><a:blip r:embed="rId${index + 3}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+        `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${width}" cy="${height}"/></a:xfrm>` +
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+        '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
     }
 
     function createReviewDocx(imageData) {
       const clean = state.preview === "clean";
-      const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-      const rels = "http://schemas.openxmlformats.org/package/2006/relationships";
-      const officeRels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-      const contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
-      const thaiWords = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("th", { granularity: "word" }) : null;
-      const run = (value, tag = "t") => {
-        const words = thaiWords ? Array.from(thaiWords.segment(value), ({ segment }) => segment) : [value];
-        const spaced = words.map((part, index) => (
-          /[\p{Script=Thai}]$/u.test(words[index - 1] || "") && /^[\p{Script=Thai}]/u.test(part)
-            ? "\u200b" + part : part
-        )).join("");
-        const xmlText = spaced.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
-          .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-        return `<w:r><w:${tag} xml:space="preserve">${xmlText}</w:${tag}></w:r>`;
-      };
-      const paragraph = (runs, style = "Normal") =>
-        `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs}</w:p>`;
       const footnoteReference = '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="1"/></w:r>';
       const cell = (runs) => `<w:tc><w:tcPr><w:tcW w:w="4400" w:type="dxa"/></w:tcPr>${paragraph(runs)}</w:tc>`;
       const row = (cells) => `<w:tr>${cells.map(cell).join("")}</w:tr>`;
@@ -2069,16 +2308,7 @@
         row(table.cells.map((value, index) => run(value) + (index === 1 ? footnoteReference : ""))) + '</w:tbl>';
       const figure = manuscript.find((chapter) => chapter.figure).figure;
       const footnote = manuscript.find((chapter) => chapter.table).table.footnote;
-      const width = 4320000;
-      const height = Math.round(width * figure.height / figure.width);
-      const imageXml = '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
-        `<wp:extent cx="${width}" cy="${height}"/><wp:docPr id="1" name="Market" descr="${figure.alt}"/>` +
-        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
-        '<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="market.jpg"/><pic:cNvPicPr/></pic:nvPicPr>' +
-        '<pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
-        `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${width}" cy="${height}"/></a:xfrm>` +
-        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
-        '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+      const image = { ...figure, key: "market", data: imageData };
       let paragraphs = paragraph(run(bookTitle()), "Title");
       for (const chapter of manuscript) {
         paragraphs += paragraph(run(chapter.title), "Heading1");
@@ -2100,15 +2330,42 @@
             paragraphs += paragraph(run(decision.status === "accepted" ? decision.text : change.original));
           }
         }
-        if (chapter.figure) paragraphs += paragraph(imageXml) + paragraph(run(figure.caption));
-        if (chapter.table) paragraphs += tableXml(chapter.table);
+        if (chapter.figure) paragraphs += paragraph(wordDrawing(image, 0)) + paragraph(run(figure.caption));
+        if (chapter.table) {
+          if (state.tableCaption) paragraphs += paragraph(run(state.tableCaption));
+          paragraphs += tableXml(chapter.table);
+        }
       }
 
-      const contentTypes = [
-        ["document", "document.main"], ["styles", "styles"],
-        ["footnotes", "footnotes"],
-      ].map(([name, type]) =>
+      return createWordPackage(paragraphs, [image], footnote);
+    }
+
+    function createIllustrationDocx(scenario, images, captions) {
+      const positions = illustrationScenarios[scenario].positions;
+      let paragraphs = paragraph(run("เดินย่านเก่าริมแม่น้ำ"), "Title");
+      for (const sample of sampleSections) {
+        paragraphs += paragraph(run(sample.title), "Heading1") + paragraph(run(sample.text));
+        const index = positions.indexOf(sample.id);
+        if (index === -1) continue;
+        const caption = captions.get(sample.id)?.caption ?? sample.caption;
+        paragraphs += paragraph(wordDrawing(images[index], index)) + paragraph(run("ภาพที่ " + (index + 1) + " " + caption));
+      }
+      return createWordPackage(paragraphs, images);
+    }
+
+    function createWordPackage(paragraphs, images, footnote) {
+      const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+      const rels = "http://schemas.openxmlformats.org/package/2006/relationships";
+      const officeRels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+      const contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
+      const parts = [["document", "document.main"], ["styles", "styles"]];
+      if (footnote) parts.push(["footnotes", "footnotes"]);
+      const contentTypes = parts.map(([name, type]) =>
         `<Override PartName="/word/${name}.xml" ContentType="${contentType}${type}+xml"/>`).join("");
+      const imageRelationships = images.map(({ key }, index) =>
+        `<Relationship Id="rId${index + 3}" Type="${officeRels}/image" Target="media/${key}.jpg"/>`).join("");
+      const footnoteRelationship = footnote
+        ? `<Relationship Id="rId2" Type="${officeRels}/footnotes" Target="footnotes.xml"/>` : "";
       const files = {
         "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
@@ -2117,16 +2374,15 @@
         "word/document.xml": `<w:document xmlns:w="${word}" xmlns:r="${officeRels}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${paragraphs}` +
           '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>',
         "word/_rels/document.xml.rels": `<Relationships xmlns="${rels}"><Relationship Id="rId1" Type="${officeRels}/styles" Target="styles.xml"/>` +
-          `<Relationship Id="rId2" Type="${officeRels}/footnotes" Target="footnotes.xml"/>` +
-          `<Relationship Id="rId3" Type="${officeRels}/image" Target="media/market.jpg"/></Relationships>`,
-        "word/media/market.jpg": imageData,
+          footnoteRelationship + imageRelationships + "</Relationships>",
         "word/styles.xml": `<w:styles xmlns:w="${word}">` +
           '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr>' +
           '<w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:eastAsia="Tahoma" w:cs="Tahoma"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="th-TH" w:bidi="th-TH"/></w:rPr></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:after="260"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="38"/><w:szCs w:val="38"/></w:rPr></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="180"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style></w:styles>',
       };
-      files["word/footnotes.xml"] = `<w:footnotes xmlns:w="${word}">` +
+      for (const { key, data } of images) files["word/media/" + key + ".jpg"] = data;
+      if (footnote) files["word/footnotes.xml"] = `<w:footnotes xmlns:w="${word}">` +
         '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>' +
         '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>' +
         '<w:footnote w:id="1">' + paragraph('<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>' +
@@ -2210,8 +2466,30 @@
       } else byId("change-title").focus();
     }
 
+    const extraDemoSections = new Map([
+      ["image-captions", "image-caption-demo"], ["word-preflight", "word-preflight"],
+    ]);
+    function openExtraDemo() {
+      const route = location.hash.slice(1);
+      const check = crossChapterExamples.find(({ id }) => route === "cross-chapter-" + id);
+      const section = check ? "cross-chapter-demo" : extraDemoSections.get(route);
+      if (!section) return false;
+      const details = byId(section);
+      const panel = details.closest("[data-panel]");
+      setMode("max");
+      showTab(panel.dataset.panel, { updateUrl: false, focus: false });
+      details.open = true;
+      if (check) {
+        activeCrossCheck = check;
+        renderCrossChapter();
+        byId("cross-chapter-finding").focus();
+      } else details.querySelector("summary").focus();
+      return true;
+    }
+
     function restoreRoute() {
       if (books.has(history.state?.book) && history.state.book !== state.bookId) selectBook(history.state.book, false);
+      if (openExtraDemo()) return;
       const change = getReviewTarget(location.hash);
       if (change) {
         if (state.tab !== "review" || state.active !== change.id || !state.detailOpen) {
@@ -2231,7 +2509,10 @@
       if (tab !== state.tab) showTab(tab, { updateUrl: false });
     }
 
-    for (const controls of [byId("manuscript-toc"), byId("previous-chapter"), byId("next-chapter"), byId("jump-to-manuscript")]) {
+    for (const controls of [
+      byId("manuscript-toc"), byId("previous-chapter"), byId("next-chapter"),
+      byId("jump-to-manuscript"), byId("cross-chapter-result"), byId("word-preflight"),
+    ]) {
       controls.addEventListener("click", (event) => {
         const link = event.target.closest("a");
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -2249,6 +2530,14 @@
       if (!change) return;
       event.preventDefault();
       openManuscriptReview(change);
+    });
+
+    byId("cross-chapter-decision").addEventListener("click", () => {
+      if (!activeCrossCheck) return;
+      const { id } = activeCrossCheck;
+      if (!reviewedCrossChecks.delete(id)) reviewedCrossChecks.add(id);
+      persistDraft();
+      renderCrossChapter();
     });
 
     byId("close-manuscript-review").addEventListener("click", () => closeManuscriptReview());
@@ -2309,6 +2598,8 @@
           choice.setAttribute("aria-pressed", String(choice === button));
         }
         byId("feedback").hidden = true;
+        byId("caption-editor").hidden = true;
+        byId("caption-download-status").textContent = "";
         renderIllustration();
         showMobileDocument(illustration.completed.has(illustration.scenario) ? "after" : "before");
       });
@@ -2323,6 +2614,59 @@
         const afterChoice = documentPicker.find((button) => button.dataset.documentPreview === "after");
         afterChoice.focus({ preventScroll: true });
         afterChoice.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    byId("caption-image").addEventListener("change", () => {
+      byId("caption-editor").hidden = true;
+    });
+    byId("draft-image-caption").addEventListener("click", () => {
+      const id = byId("caption-image").value;
+      const draft = approvedIllustrationCaption(id) ?? captionExamples[id];
+      byId("image-caption-value").value = draft.caption;
+      byId("image-alt-value").value = draft.alt;
+      byId("caption-editor").hidden = false;
+      byId("image-caption-value").focus();
+    });
+    for (const id of ["image-caption-value", "image-alt-value", "preflight-caption"]) {
+      byId(id).addEventListener("input", (event) => event.target.setCustomValidity(""));
+    }
+    byId("caption-editor").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const caption = byId("image-caption-value");
+      const alt = byId("image-alt-value");
+      const blank = [caption, alt].find((input) => !input.value.trim());
+      if (blank) {
+        blank.setCustomValidity("กรอกข้อความก่อนยืนยัน");
+        blank.reportValidity();
+        return;
+      }
+      const key = illustration.scenario;
+      if (!illustration.captions.has(key)) illustration.captions.set(key, new Map());
+      illustration.captions.get(key).set(byId("caption-image").value, { caption: caption.value.trim(), alt: alt.value.trim() });
+      renderIllustration();
+      showMobileDocument("after");
+      byId("download-caption-docx").focus({ preventScroll: true });
+    });
+
+    byId("download-caption-docx").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const status = byId("caption-download-status");
+      const scenario = illustration.scenario;
+      const captions = new Map(illustration.captions.get(scenario));
+      button.disabled = true;
+      status.textContent = "กำลังเตรียมไฟล์ Word";
+      try {
+        const images = await Promise.all(illustrationScenarios[scenario].positions.map(async (key) => ({
+          key, width: 920, height: 517, data: await loadIllustrationAsset(key),
+          alt: captions.get(key)?.alt ?? sampleSections.find((sample) => sample.id === key).caption,
+        })));
+        downloadDocx(createIllustrationDocx(scenario, images, captions), "siamclmt-captioned-" + scenario + ".docx");
+        if (illustration.scenario === scenario) status.textContent = "เริ่มดาวน์โหลดไฟล์ Word แล้ว";
+      } catch {
+        if (illustration.scenario === scenario) status.textContent = "สร้างไฟล์ Word ไม่สำเร็จ ลองดาวน์โหลดอีกครั้ง";
+      } finally {
+        button.disabled = false;
       }
     });
 
@@ -2580,16 +2924,9 @@
       button.disabled = true;
       status.textContent = "กำลังเตรียมไฟล์ Word";
       try {
-        const image = await loadExampleImage();
+        const image = await loadIllustrationAsset("market");
         if (state.bookId !== book || state.preview !== preview) return;
-        const url = URL.createObjectURL(createReviewDocx(image));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30_000);
+        downloadDocx(createReviewDocx(image), filename);
         status.removeAttribute("data-error");
         status.textContent = "เริ่มดาวน์โหลด " + filename;
       } catch {
@@ -2617,6 +2954,31 @@
       state.detailOpen = true;
       renderReview();
       showTab("review");
+    });
+    byId("preflight-review-link").addEventListener("click", () => byId("review-pending").click());
+    byId("preflight-reference-link").addEventListener("click", () => byId("export-references").click());
+    byId("prefill-table-caption").addEventListener("click", () => {
+      const input = byId("preflight-caption");
+      input.setCustomValidity("");
+      input.value = state.bookId === "river" ? "ตารางที่ 1 ระยะเวลาเดินจากตลาดเช้าถึงท่าเรือ" : "ตารางที่ 1 รายการข้อมูลที่ใช้ประกอบการตรวจต้นฉบับ";
+      input.focus();
+    });
+    byId("preflight-caption-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = byId("preflight-caption");
+      if (!input.value.trim()) {
+        input.setCustomValidity("กรอกคำบรรยายก่อนบันทึก");
+        input.reportValidity();
+        return;
+      }
+      const caption = input.value.trim();
+      if (state.tableCaption === caption) return;
+      state.tableCaption = caption;
+      state.approval = { phase: 0, max: 0 };
+      writeDraft();
+      renderTableCaptions();
+      renderApproval();
+      renderExport();
     });
     byId("apply-reference").addEventListener("click", () => {
       state.formattedReference = !state.formattedReference;
@@ -2654,7 +3016,7 @@
     const initialChange = getReviewTarget(location.hash);
     if (initialTarget) openManuscriptTarget(initialTarget, { updateUrl: false });
     else if (initialChange) openReviewTarget(initialChange, { updateUrl: false });
-    else showTab(routeFromHash(), { updateUrl: false, focus: false });
+    else if (!openExtraDemo()) showTab(routeFromHash(), { updateUrl: false, focus: false });
   </script>
 </body>
 </html>
