@@ -95,6 +95,8 @@
     .feature-detail summary { display: list-item; width: fit-content; min-height: 1.75rem; color: var(--accent); font-size: .88rem; cursor: pointer; border-radius: .2rem; }
     .detail, .example { color: var(--muted); font-size: .9rem; max-width: 72ch; padding-bottom: .25rem; }
     .example strong { font-weight: 680; }
+    .feature-scope { margin: .15rem 0 .4rem; padding-inline-start: 1.15rem; }
+    .feature-scope li + li { margin-top: .15rem; }
     .price { padding: .62rem .9rem .55rem 0; vertical-align: top; text-align: end; font-variant-numeric: tabular-nums; font-weight: 690; }
     .price data { display: block; }
     .item-state { display: block; font-size: .8rem; font-weight: 550; color: var(--muted); }
@@ -174,7 +176,7 @@
           <p class="total"><strong id="total">360,000</strong><span class="muted">บาท</span></p>
           <p id="selection-delta">ตามชุดแนะนำ</p>
         </div>
-        <p id="selected" class="muted">เลือก 30 จาก 49 รายการ</p>
+        <p id="selected" class="muted">เลือก 30 จาก 53 รายการ</p>
         <nav class="summary-links" aria-label="ข้ามไปยังส่วนของข้อเสนอ">
           <a href="#payment-plans">เทียบแผนจ่าย</a>
           <a href="#features">เลือกฟีเจอร์</a>
@@ -187,8 +189,6 @@
           <dl class="scope">
             <dt>อบรมทีมพร้อมคู่มือ</dt>
             <dd id="training-scope">รวมในชุดแนะนำ อบรมบรรณาธิการ 1 ครั้ง พร้อมคู่มือฉบับย่อ</dd>
-            <dt>SEO</dt>
-            <dd>แยกเสนอเมื่อวางแผนเปิดขาย ค่าบริการ SEO อยู่นอกยอดนี้</dd>
           </dl>
           <div class="payment" id="payment-plans" tabindex="-1">
             <h2>เปรียบเทียบแผนชำระ</h2>
@@ -219,7 +219,7 @@
         <section class="features" id="features" aria-labelledby="feature-title" tabindex="-1">
           <header class="feature-heading">
             <h2 id="feature-title">รายการฟีเจอร์และราคา</h2>
-            <p class="muted">กด «รายละเอียด» เพื่อดูขอบเขตและตัวอย่างของแต่ละข้อ</p>
+            <p class="muted">เปิดรายละเอียดหรืองานย่อยเพื่อดูขอบเขต ตัวอย่าง และรายการที่ต้องทำร่วมกัน รายการที่เสนอเพิ่มแสดงราคาเบื้องต้นและรวมในยอดเมื่อเลือก</p>
           </header>
           <div class="toolbar">
             <div class="filters" role="group" aria-label="แสดงฟีเจอร์">
@@ -399,8 +399,14 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-ai-check" for="ai-check">ตรวจพิสูจน์อักษรและตรวจตามกฎ</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด ตรวจพิสูจน์อักษรและตรวจตามกฎ">รายละเอียด</summary>
-                  <p class="detail" id="describe-ai-check">ใช้ AI หนึ่งรายตรวจคำสะกดและกฎสำนักพิมพ์ แล้วส่งข้อเสนอให้บรรณาธิการทวน ตรวจรับด้วย DOCX จริง 2–3 ไฟล์ตามแม่แบบที่ตกลง พิจารณาจุดที่พบถูก ข้อเสนอที่ไม่ควรแก้ และจุดที่ AI ตรวจพลาด เพื่อกำหนดเกณฑ์รายประเภทจากผลทดลอง</p>
+                  <summary aria-label="งานย่อย 4 รายการของ ตรวจพิสูจน์อักษรและตรวจตามกฎ">งานย่อย 4 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>ตรวจคำสะกดและคำพิมพ์ผิด</li>
+                    <li>เสนอทางเลือกสำหรับประโยคเยิ่นเย้อหรืออ่านสะดุด ให้บรรณาธิการเลือก</li>
+                    <li>เทียบคำที่ให้ใช้ คำที่ควรเลี่ยง และข้อยกเว้นตามกฎของเล่ม</li>
+                    <li>ตรวจรับด้วย DOCX จริง 2–3 ไฟล์ และเทียบผลกับจุดที่บรรณาธิการเฉลยไว้</li>
+                  </ul>
+                  <p class="detail" id="describe-ai-check">ใช้ AI 1 ผู้ให้บริการ เกณฑ์ตรวจรับแยกตามประเภท โดยดูทั้งจุดที่ตรวจพบถูก ข้อเสนอที่ไม่ควรแก้ และจุดที่ตรวจพลาด</p>
                   <p class="example" id="example-ai-check"><strong>ตัวอย่าง</strong> บรรณาธิการทำตัวอย่างเฉลยทั้งคำสะกดที่ควรแก้ และคำที่ควรเก็บไว้ เช่น ชื่อเฉพาะหรือภาษาถิ่นในบทสนทนา</p>
                 </details>
                 <p class="dependency" id="needs-ai-check" hidden></p>
@@ -412,8 +418,12 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-ai-finding" for="ai-finding">แสดงตำแหน่ง ข้อเสนอ และเหตุผล</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด แสดงตำแหน่ง ข้อเสนอ และเหตุผล">รายละเอียด</summary>
-                  <p class="detail" id="describe-ai-finding">แนบตำแหน่งในเล่ม ข้อความเดิม ข้อความที่เสนอ และเหตุผลไว้กับทุกข้อที่ระบบเสนอให้แก้ บรรณาธิการจึงตัดสินใจได้จากบริบทของจุดนั้น</p>
+                  <summary aria-label="งานย่อย 3 รายการของ แสดงตำแหน่ง ข้อเสนอ และเหตุผล">งานย่อย 3 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>ระบุบทและย่อหน้าที่พบ</li>
+                    <li>แสดงข้อความเดิมเทียบกับข้อความที่เสนอ</li>
+                    <li>ระบุประเภทและเหตุผลของข้อเสนอเพื่อให้บรรณาธิการตัดสินใจ</li>
+                  </ul>
                   <p class="example" id="example-ai-finding"><strong>ตัวอย่าง</strong> บทที่ 1 ย่อหน้า 2 · เดิม «โบราน» · เสนอ «โบราณ» · ประเภทคำสะกด</p>
                 </details>
                 <p class="dependency" id="needs-ai-finding" hidden></p>
@@ -425,8 +435,12 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-ai-progress" for="ai-progress">แสดงผลตรวจล่าสุดและแจ้งเมื่อผลไม่ครบ</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด แสดงผลตรวจล่าสุดและแจ้งเมื่อผลไม่ครบ">รายละเอียด</summary>
-                  <p class="detail" id="describe-ai-progress">หน้ารายเล่มแสดงสถานะรอบล่าสุด แยก «ตรวจครบแล้วและไม่พบข้อเสนอ» ออกจาก «ตรวจยังไม่ครบ» เพื่อให้บรรณาธิการเห็นว่าควรทวนหรือติดตามผลส่วนที่ค้างก่อนส่งออก Word</p>
+                  <summary aria-label="งานย่อย 3 รายการของ แสดงผลตรวจล่าสุดและแจ้งเมื่อผลไม่ครบ">งานย่อย 3 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>แสดงรอบตรวจล่าสุดของต้นฉบับ</li>
+                    <li>แยกสถานะตรวจครบแต่ไม่พบข้อเสนอออกจากผลตรวจที่ยังไม่ครบ</li>
+                    <li>แจ้งให้บรรณาธิการทวนส่วนที่ค้างก่อนส่งออก</li>
+                  </ul>
                 </details>
                 <p class="dependency" id="needs-ai-progress" hidden></p>
               </th>
@@ -437,8 +451,11 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-chapter-progress" for="chapter-progress">ดูสถานะและผลตรวจแยกตามบท</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด ดูสถานะและผลตรวจแยกตามบท">รายละเอียด</summary>
-                  <p class="detail" id="describe-chapter-progress">แสดงสถานะและผลรายบทจากข้อมูลที่ระบบตรวจบันทึกไว้แล้ว ให้เห็นบทที่ตรวจเสร็จ ค้าง หรือตรวจไม่สำเร็จ</p>
+                  <summary aria-label="งานย่อย 2 รายการของ ดูสถานะและผลตรวจแยกตามบท">งานย่อย 2 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>แสดงบทที่ตรวจเสร็จ บทที่ค้าง และบทที่ตรวจไม่สำเร็จ</li>
+                    <li>เปิดดูผลที่บันทึกไว้แยกตามบท</li>
+                  </ul>
                 </details>
                 <p class="dependency" id="needs-chapter-progress" hidden></p>
               </th>
@@ -449,8 +466,12 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-rerun-chapter" for="rerun-chapter">สั่งตรวจซ้ำเฉพาะบท</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด สั่งตรวจซ้ำเฉพาะบท">รายละเอียด</summary>
-                  <p class="detail" id="describe-rerun-chapter">บรรณาธิการเลือกให้ระบบตรวจใหม่เฉพาะบทที่ต้องการ เช่น บทที่ตรวจไม่สำเร็จ ผลจากบทอื่นที่ตรวจเสร็จแล้วใช้ต่อได้</p>
+                  <summary aria-label="งานย่อย 3 รายการของ สั่งตรวจซ้ำเฉพาะบท">งานย่อย 3 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>เลือกบทที่จะตรวจซ้ำจากสถานะรายบท</li>
+                    <li>อัปเดตผลเฉพาะบทที่เลือก</li>
+                    <li>นำผลเดิมของบทอื่นมาใช้ต่อ</li>
+                  </ul>
                 </details>
                 <p class="dependency" id="needs-rerun-chapter" hidden></p>
               </th>
@@ -461,8 +482,13 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-approved-examples" for="approved-examples">คลังตัวอย่างที่บรรณาธิการรับรอง</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด คลังตัวอย่างที่บรรณาธิการรับรอง">รายละเอียด</summary>
-                  <p class="detail" id="describe-approved-examples">บรรณาธิการผู้มีสิทธิ์กดรับรองแยกจากการยอมรับคำแก้ ระบบเก็บข้อความเดิม ข้อเสนอ คำตัดสิน เหตุผล และบริบทให้ AI ดึงมาอ้างอิงเมื่อเล่มอื่นอยู่ในสำนักพิมพ์และชุดกฎเดียวกัน ถ้าตัวอย่างขัดกับกฎปัจจุบันให้ยึดกฎของเล่ม ถ้าบริบทไม่พอให้ขึ้นรอบรรณาธิการตัดสินใจ</p>
+                  <summary aria-label="งานย่อย 3 รายการของ คลังตัวอย่างที่บรรณาธิการรับรอง">งานย่อย 3 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>รับรองตัวอย่างแยกจากการยอมรับคำแก้</li>
+                    <li>เก็บข้อความเดิม ข้อเสนอ คำตัดสิน เหตุผล และบริบท</li>
+                    <li>ค้นตัวอย่างจากสำนักพิมพ์และชุดกฎเดียวกันมาใช้ประกอบข้อเสนอ โดยยึดกฎปัจจุบันของเล่ม</li>
+                  </ul>
+                  <p class="detail" id="describe-approved-examples">เมื่อบริบทไม่พอ ระบบส่งให้บรรณาธิการตัดสินใจ</p>
                   <p class="example" id="example-approved-examples"><strong>ตัวอย่าง</strong> บรรณาธิการรับรองให้คงคำว่า «เฮ็ด» เพื่อรักษาน้ำเสียงในบทสนทนานิยาย เมื่อพบกรณีคล้ายกันในชุดกฎเดียวกัน AI อ้างตัวอย่างนี้เพื่อแนะนำให้คงคำเดิม</p>
                 </details>
                 <p class="dependency" id="needs-approved-examples" hidden></p>
@@ -474,8 +500,12 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-review-summary" for="review-summary">สรุปผลตรวจรายเล่มพร้อมปุ่มคัดลอก</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด สรุปผลตรวจรายเล่มพร้อมปุ่มคัดลอก">รายละเอียด</summary>
-                  <p class="detail" id="describe-review-summary">แสดงยอดเปลี่ยนข้อความ คงข้อความเดิม และรอตรวจ พร้อมแยกตามประเภทที่แก้จริงและคัดลอกสรุปรอบปัจจุบันได้</p>
+                  <summary aria-label="งานย่อย 3 รายการของ สรุปผลตรวจรายเล่มพร้อมปุ่มคัดลอก">งานย่อย 3 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>นับรายการที่เปลี่ยนข้อความ คงข้อความเดิม และรอตรวจ</li>
+                    <li>แจกแจงรายการที่เปลี่ยนตามประเภท เช่น คำสะกด สำนวน และกฎสำนักพิมพ์</li>
+                    <li>คัดลอกสรุปผลตรวจของเล่มปัจจุบัน</li>
+                  </ul>
                 </details>
                 <p class="dependency" id="needs-review-summary" hidden></p>
               </th>
@@ -492,13 +522,77 @@
               <th scope="row" class="description">
                 <label class="item-title" id="label-ai-illustration" for="ai-illustration">สร้างภาพประกอบด้วย AI และฝังใน DOCX</label>
                 <details class="feature-detail">
-                  <summary aria-label="รายละเอียด สร้างภาพประกอบด้วย AI และฝังใน DOCX">รายละเอียด</summary>
-                  <p class="detail" id="describe-ai-illustration">มี Mark ให้ฝังภาพเฉพาะจุดที่ระบุ จุดละ 1 ภาพ ถ้าไม่มี Mark ทั้งเล่ม AI เลือกได้ไม่เกิน 3 จุด ใช้ AI 1 ผู้ให้บริการและแม่แบบ DOCX 1 แบบที่ตกลง หากบางจุดสร้างไม่สำเร็จ ให้แจ้งและลองใหม่เฉพาะจุด ค่า AI คิดตามจริง</p>
+                  <summary aria-label="งานย่อย 4 รายการของ สร้างภาพประกอบด้วย AI และฝังใน DOCX">งานย่อย 4 รายการ</summary>
+                  <ul class="detail feature-scope">
+                    <li>ใช้ตำแหน่ง Mark ที่ระบุ จุดละ 1 ภาพ หรือให้ AI แนะนำไม่เกิน 3 จุดเมื่อไม่มี Mark</li>
+                    <li>สร้างภาพจากบริบทของย่อหน้า ผ่านผู้ให้บริการ AI 1 ราย</li>
+                    <li>ฝังภาพใน DOCX ตามแม่แบบที่ตกลง และตรวจตำแหน่งจากไฟล์ตัวอย่าง</li>
+                    <li>แจ้งจุดที่สร้างภาพไม่สำเร็จและลองใหม่เฉพาะจุดนั้น</li>
+                  </ul>
+                  <p class="detail" id="describe-ai-illustration">ใช้แม่แบบ DOCX 1 แบบที่ตกลง ค่าการใช้ AI คิดตามจริง</p>
                   <p class="example" id="example-ai-illustration"><strong>ตัวอย่าง</strong> เดโมมี Mark ฝังภาพใต้ตลาดเช้า 1 จุด เดโมไม่มี Mark ฝังใต้ตลาดเช้าและเรือนไม้ ดาวน์โหลด DOCX ทั้งสองกรณีได้</p>
                 </details>
                 <p class="dependency" id="needs-ai-illustration" hidden></p>
               </th>
               <td class="price"><data value="50000">+50,000</data><small class="item-state" id="status-ai-illustration">ส่วนเพิ่ม</small></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="ai-illustration" id="item-image-captions">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="image-captions" aria-labelledby="label-image-captions" aria-describedby="status-image-captions needs-image-captions"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-image-captions" for="image-captions">AI ร่างคำบรรยายภาพและข้อความทดแทน</label>
+                <details class="feature-detail">
+                  <summary aria-label="รายละเอียด AI ร่างคำบรรยายภาพและข้อความทดแทน">รายละเอียด</summary>
+                  <p class="detail" id="describe-image-captions">ร่างคำบรรยายและข้อความทดแทนจากภาพกับย่อหน้าที่เกี่ยวข้อง ให้บรรณาธิการแก้และยืนยันก่อนบันทึกลง DOCX</p>
+                  <p class="example" id="example-image-captions"><strong>ตัวอย่าง</strong> ภาพตลาดริมน้ำมีคำบรรยายใต้ภาพและข้อความทดแทนที่อ่านผ่านโปรแกรมอ่านหน้าจอได้</p>
+                </details>
+                <p class="dependency" id="needs-image-captions" hidden></p>
+              </th>
+              <td class="price"><data value="15000">+15,000</data><small class="item-state" id="status-image-captions">ส่วนเพิ่ม</small></td>
+            </tr>
+          </tbody>
+          <tbody data-group>
+            <tr class="group-heading">
+              <th scope="rowgroup" colspan="2">ตรวจคุณภาพต้นฉบับเพิ่มเติม</th>
+              <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">0</td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="ai-check edit-words" id="item-cross-chapter-terms">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="cross-chapter-terms" aria-labelledby="label-cross-chapter-terms" aria-describedby="status-cross-chapter-terms needs-cross-chapter-terms"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-cross-chapter-terms" for="cross-chapter-terms">ตรวจชื่อเฉพาะและคำทับศัพท์ข้ามบท</label>
+                <details class="feature-detail">
+                  <summary aria-label="รายละเอียด ตรวจชื่อเฉพาะและคำทับศัพท์ข้ามบท">รายละเอียด</summary>
+                  <p class="detail" id="describe-cross-chapter-terms">เทียบชื่อคน ชื่อสถานที่ และคำทับศัพท์กับคลังคำและรูปที่ใช้ในบทอื่น แสดงตำแหน่งของรูปเขียนที่ต่างกันให้บรรณาธิการเลือก</p>
+                  <p class="example" id="example-cross-chapter-terms"><strong>ตัวอย่าง</strong> บท 1 ใช้ «สะพานพระราม 8» บท 3 ใช้ «สะพานพระรามแปด» ระบบแสดงทั้งสองตำแหน่งให้ทวน</p>
+                </details>
+                <p class="dependency" id="needs-cross-chapter-terms" hidden></p>
+              </th>
+              <td class="price"><data value="18000">+18,000</data><small class="item-state" id="status-cross-chapter-terms">ส่วนเพิ่ม</small></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="ai-check ai-finding" id="item-cross-chapter-values">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="cross-chapter-values" aria-labelledby="label-cross-chapter-values" aria-describedby="status-cross-chapter-values needs-cross-chapter-values"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-cross-chapter-values" for="cross-chapter-values">เตือนตัวเลข วันที่ และหน่วยที่ไม่ตรงกัน</label>
+                <details class="feature-detail">
+                  <summary aria-label="รายละเอียด เตือนตัวเลข วันที่ และหน่วยที่ไม่ตรงกัน">รายละเอียด</summary>
+                  <p class="detail" id="describe-cross-chapter-values">เทียบค่าที่กล่าวถึงเรื่องเดียวกันในหลายตำแหน่ง แสดงค่าทั้งสองและย่อหน้าต้นทางให้บรรณาธิการยืนยัน</p>
+                  <p class="example" id="example-cross-chapter-values"><strong>ตัวอย่าง</strong> บท 1 ระบุระยะทาง 2.5 กม. บท 4 ระบุ 3 กม. สำหรับเส้นทางเดียวกัน</p>
+                </details>
+                <p class="dependency" id="needs-cross-chapter-values" hidden></p>
+              </th>
+              <td class="price"><data value="20000">+20,000</data><small class="item-state" id="status-cross-chapter-values">ส่วนเพิ่ม</small></td>
+            </tr>
+            <tr data-item data-kind="ส่วนเพิ่ม" data-selection="optional" data-selected="false" data-needs="export-docx change-list match-reference" id="item-word-preflight">
+              <td class="check-cell"><label class="check-hit"><input type="checkbox" id="word-preflight" aria-labelledby="label-word-preflight" aria-describedby="status-word-preflight needs-word-preflight"></label></td>
+              <th scope="row" class="description">
+                <label class="item-title" id="label-word-preflight" for="word-preflight">เช็กลิสต์ก่อนส่งออก Word</label>
+                <details class="feature-detail">
+                  <summary aria-label="รายละเอียด เช็กลิสต์ก่อนส่งออก Word">รายละเอียด</summary>
+                  <p class="detail" id="describe-word-preflight">สรุปข้อเสนอและอ้างอิงที่ยังค้าง รวมถึงเตือนเมื่อภาพหรือตารางในแม่แบบขาดคำบรรยาย พร้อมลิงก์กลับไปตรวจจุดที่พบ</p>
+                  <p class="example" id="example-word-preflight"><strong>ตัวอย่าง</strong> แสดงอ้างอิงค้าง 1 รายการและตารางขาดคำบรรยาย 1 จุด ก่อนสร้างไฟล์สำหรับทีมจัดหน้า</p>
+                </details>
+                <p class="dependency" id="needs-word-preflight" hidden></p>
+              </th>
+              <td class="price"><data value="15000">+15,000</data><small class="item-state" id="status-word-preflight">ส่วนเพิ่ม</small></td>
             </tr>
           </tbody>
           <tbody data-group>
