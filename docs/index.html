@@ -11,6 +11,7 @@
       --line: #d9e2ef; --accent: #234e98; --navy: #182c4a; --wash: #edf3fc;
       --added: #135d43; --added-bg: #e7f5ee; --removed: #8d3445; --removed-bg: #fbeef1;
       --warning: #745016;
+      --ai-ink: #4b2b75; --ai-band: #e9dff7; --ai-wash: #faf7fe; --ai-line: #c8b4e1;
       font: 100%/1.55 system-ui, "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif;
       background: var(--page); color: var(--ink);
     }
@@ -85,6 +86,16 @@
     .group-heading th { padding-inline: .85rem; text-align: start; font-size: .94rem; }
     .group-heading .price { color: var(--accent); font-size: .84rem; }
     .group-subtotal::before { content: "เลือก "; font-weight: 450; }
+    .ai-jump { color: var(--ai-ink); }
+    #ai-features { scroll-margin-top: 1rem; }
+    [data-ai-group] { background: var(--ai-wash); }
+    [data-ai-group] .group-heading > * {
+      color: var(--ai-ink); background: var(--ai-band);
+      border-block: 1px solid var(--ai-line); padding-block: .7rem;
+    }
+    [data-ai-group] .group-heading th { font-size: 1rem; font-weight: 750; }
+    [data-ai-group] .group-heading .price,
+    [data-ai-group] .feature-detail summary { color: var(--ai-ink); }
     .check-cell { text-align: center; vertical-align: top; padding: .16rem 0; }
     .check-hit { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; }
     .check-hit[hidden] { display: none; }
@@ -140,7 +151,7 @@
       .group-subtotal::before { content: none; }
       .group-heading th { padding-inline-start: .65rem; }
       .item-state { font-size: .75rem; }
-      .payment, .features, [data-item], input { scroll-margin-top: 9rem; }
+      .payment, .features, #ai-features, [data-item], input { scroll-margin-top: 9rem; }
     }
     @media print {
       :root, .masthead { background: white; }
@@ -180,6 +191,7 @@
         <nav class="summary-links" aria-label="ข้ามไปยังส่วนของข้อเสนอ">
           <a href="#payment-plans">เทียบแผนจ่าย</a>
           <a href="#features">เลือกฟีเจอร์</a>
+          <a href="#ai-features" class="ai-jump">งาน AI</a>
         </nav>
         <p class="warning" id="missing-work" hidden><a id="missing-link" href="#"></a></p>
         <p id="announcement" role="status" aria-atomic="true" class="sr-only"></p>
@@ -389,8 +401,8 @@
               <td class="price"><data value="15000">+15,000</data><small class="item-state" id="status-separate-words">ส่วนเพิ่ม</small></td>
             </tr>
           </tbody>
-          <tbody data-group>
-            <tr class="group-heading">
+          <tbody data-group data-ai-group>
+            <tr class="group-heading" id="ai-features" tabindex="-1">
               <th scope="rowgroup" colspan="2">AI พิสูจน์อักษรและตรวจบรรณาธิการ</th>
               <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">50,700</td>
             </tr>
@@ -512,7 +524,7 @@
               <td class="price"><data value="0">ไม่มีค่าเพิ่ม</data><small class="item-state" id="status-review-summary">รวมในชุด</small></td>
             </tr>
           </tbody>
-          <tbody data-group>
+          <tbody data-group data-ai-group>
             <tr class="group-heading">
               <th scope="rowgroup" colspan="2">AI สร้างภาพประกอบเนื้อหา</th>
               <td class="price group-subtotal" aria-label="ยอดที่เลือกในหมวด">0</td>
@@ -1177,8 +1189,9 @@
     }
 
     form.addEventListener("click", (event) => {
-      const link = event.target.closest(".dependency a, #missing-link");
-      if (link && document.getElementById(link.hash.slice(1))?.hidden) {
+      const link = event.target.closest(".dependency a, #missing-link, .ai-jump");
+      const target = link && field(link.hash.slice(1));
+      if (target && (target.hidden || target.closest("tbody")?.hidden)) {
         activeFilter = "all";
         updateVisibility();
       }
