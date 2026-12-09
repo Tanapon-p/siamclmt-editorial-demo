@@ -262,6 +262,7 @@
     #export-status, #export-reference-status { margin-top: .25rem; }
     .reference-list article { border-top: 1px solid var(--line); padding-block: .75rem; }
     .reference-list p { margin-top: .25rem; text-wrap: pretty; }
+    .reference-list h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem; }
     .sample-sheet {
       border-top: 1px solid var(--line); max-width: 47rem;
       padding-top: .85rem; margin-top: 1rem; line-height: 1.8;
@@ -535,7 +536,7 @@
       </nav>
       <div class="rail-footer">
         <div class="picker" id="tier-picker" role="group" aria-label="ฟีเจอร์ที่ต้องการทดลอง">
-          <button type="button" data-mode-choice="phase" aria-pressed="true">ชุดแนะนำ <small>350,000 บาท</small></button>
+          <button type="button" data-mode-choice="phase" aria-pressed="true">ชุดแนะนำ <small>360,000 บาท</small></button>
           <button type="button" data-mode-choice="max" aria-pressed="false">ลองส่วนเพิ่ม <small>ราคาแยกรายข้อ</small></button>
         </div>
         <div class="demo-actions" id="demo-actions" hidden>
@@ -815,7 +816,7 @@
         <header class="panel-heading">
           <div>
             <h2 id="title-references" tabindex="-1">ผลตรวจอ้างอิง</h2>
-            <p class="muted">ตัวอย่าง 3 รายการ ตามคู่มือสำนักพิมพ์</p>
+            <p class="muted" id="reference-review-summary" role="status">ตัวอย่าง 3 รายการ · รอตรวจ 2 รายการ</p>
           </div>
           <span class="tag">อยู่ในชุดแนะนำ</span>
         </header>
@@ -832,13 +833,15 @@
               <button class="button space" type="button" id="apply-reference"></button>
             </div>
           </article>
-          <article data-reference-pending>
-            <h3 id="first-pending-reference" tabindex="-1"><span id="unavailable-reference-name">บันทึกตลาดเช้าชุมชน</span> <span class="tag warn">รอตรวจลิงก์</span></h3>
-            <p class="muted">อ้างในบทที่ 1 · พบรายการท้ายเล่ม แต่เปิดลิงก์ไม่ได้ในสถานการณ์ตัวอย่าง ให้บรรณาธิการตรวจลิงก์ต้นทาง</p>
+          <article data-reference-check="source-link">
+            <h3 tabindex="-1"><span id="unavailable-reference-name" data-reference-title>บันทึกตลาดเช้าชุมชน</span> <span class="tag warn" data-pending-label="รอตรวจลิงก์">รอตรวจลิงก์</span></h3>
+            <p class="muted">อ้างในบทที่ 1 · พบรายการท้ายเล่ม แต่เปิดลิงก์ไม่ได้ในสถานการณ์ตัวอย่าง</p>
+            <button class="button space" type="button" data-mark-reference>ทำเครื่องหมายว่าตรวจแล้ว</button>
           </article>
-          <article data-reference-pending>
-            <h3>แผนที่ท่าเรือ <span class="tag warn">ขาดรายการท้ายเล่ม</span></h3>
-            <p class="muted">อ้างในบทที่ 2 · ให้บรรณาธิการขอข้อมูลแหล่งที่มาจากผู้เขียนเพื่อเพิ่มในรายการท้ายเล่ม</p>
+          <article data-reference-check="missing-entry">
+            <h3 tabindex="-1"><span data-reference-title>แผนที่ท่าเรือ</span> <span class="tag warn" data-pending-label="ขาดรายการท้ายเล่ม">ขาดรายการท้ายเล่ม</span></h3>
+            <p class="muted">อ้างในบทที่ 2 · ในสถานการณ์ตัวอย่างต้องขอข้อมูลแหล่งที่มาจากผู้เขียนเพื่อเพิ่มในรายการท้ายเล่ม</p>
+            <button class="button space" type="button" data-mark-reference>ทำเครื่องหมายว่าตรวจแล้ว</button>
           </article>
         </div>
         <footer class="next-step">
@@ -1216,13 +1219,24 @@
     const detailSlot = byId("review-detail-slot");
     const manuscriptReview = byId("manuscript-review");
     const workspaceSide = byId("workspace-side");
-    const pendingReferences = document.querySelectorAll("[data-reference-pending]").length;
+    const referenceChecks = Array.from(document.querySelectorAll("[data-reference-check]"));
+    const reviewedReferences = new Set();
+
+    function pendingReferenceChecks() {
+      return referenceChecks.filter((item) => !reviewedReferences.has(item.dataset.referenceCheck));
+    }
 
     function restoreBook(id) {
       state.bookId = id;
       loadBookContent();
       const draft = bookDrafts.get(id) ?? {};
       state.formattedReference = draft.formattedReference === true;
+      reviewedReferences.clear();
+      if (Array.isArray(draft.reviewedReferences)) {
+        for (const item of referenceChecks) {
+          if (draft.reviewedReferences.includes(item.dataset.referenceCheck)) reviewedReferences.add(item.dataset.referenceCheck);
+        }
+      }
       state.manuscript = ["open", "checked"].includes(draft.manuscript) ? draft.manuscript : "closed";
       state.preview = draft.preview === "clean" ? "clean" : "track";
       state.manuscriptHighlights = draft.manuscriptHighlights !== false;
@@ -1390,7 +1404,8 @@
 
     function persistDraft() {
       bookDrafts.set(state.bookId, {
-        formattedReference: state.formattedReference, manuscript: state.manuscript,
+        formattedReference: state.formattedReference, reviewedReferences: [...reviewedReferences],
+        manuscript: state.manuscript,
         preview: state.preview, active: state.active,
         decisions: Object.fromEntries(decisions), proposalDrafts: Object.fromEntries(proposalDrafts),
         manuscriptHighlights: state.manuscriptHighlights, approval: { ...state.approval }, approvalLog: [...state.approvalLog],
@@ -1866,6 +1881,7 @@
       byId("download-review-docx").textContent = clean ? "ดาวน์โหลด DOCX ฉบับสะอาด" : "ดาวน์โหลด DOCX พร้อม Track Changes";
       byId("download-review-docx").disabled = clean && pending > 0;
       byId("review-pending").hidden = pending === 0;
+      const pendingReferences = pendingReferenceChecks().length;
       byId("export-references").hidden = pendingReferences === 0;
       byId("export-reference-status").textContent = pendingReferences
         ? "อ้างอิงยังต้องตรวจ " + pendingReferences + " รายการ" : "ตรวจอ้างอิงครบแล้ว";
@@ -1933,6 +1949,19 @@
       byId("unavailable-reference-name").textContent = otherReference;
       byId("reference-current").textContent = currentReference();
       byId("apply-reference").textContent = state.formattedReference ? "คืนรูปแบบเดิม" : "ใช้รูปแบบตามคู่มือ";
+      const remaining = pendingReferenceChecks().length;
+      const summary = remaining ? "รอตรวจ " + remaining + " รายการ" : "ตรวจอ้างอิงครบแล้ว";
+      byId("reference-review-summary").textContent = "ตัวอย่าง " + (referenceChecks.length + 1) + " รายการ · " + summary;
+      for (const item of referenceChecks) {
+        const reviewed = reviewedReferences.has(item.dataset.referenceCheck);
+        const status = item.querySelector("[data-pending-label]");
+        status.textContent = reviewed ? "ตรวจแล้ว" : status.dataset.pendingLabel;
+        status.classList.toggle("warn", !reviewed);
+        status.classList.toggle("ok", reviewed);
+        const button = item.querySelector("[data-mark-reference]");
+        button.textContent = reviewed ? "คืนเป็นรอตรวจ" : "ทำเครื่องหมายว่าตรวจแล้ว";
+        button.setAttribute("aria-label", button.textContent + " · " + item.querySelector("[data-reference-title]").textContent);
+      }
     }
 
     function makeDocxPackage(files) {
@@ -2568,8 +2597,17 @@
     });
     byId("export-references").addEventListener("click", () => {
       showTab("references");
-      byId("first-pending-reference").focus();
+      pendingReferenceChecks()[0]?.querySelector("h3").focus();
     });
+    for (const item of referenceChecks) {
+      item.querySelector("[data-mark-reference]").addEventListener("click", () => {
+        const key = item.dataset.referenceCheck;
+        if (!reviewedReferences.delete(key)) reviewedReferences.add(key);
+        persistDraft();
+        renderReference();
+        renderExport();
+      });
+    }
     byId("review-pending").addEventListener("click", () => {
       resetReviewFilters("pending");
       state.detailOpen = true;
