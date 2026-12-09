@@ -327,6 +327,9 @@
     .illustration-downloads { margin-bottom: .85rem; }
     .illustration-downloads .tools { margin-top: .4rem; }
     .illustration-downloads .button { display: inline-flex; align-items: center; text-decoration: none; }
+    .illustration-combined { margin-bottom: 1rem; }
+    .illustration-combined .muted { margin-top: .35rem; }
+    #illustration-track-status:empty { margin: 0; }
     .illustration-export-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .9rem; font-weight: 650; }
     .mobile-document-picker { display: none; }
     .document-comparison {
@@ -923,6 +926,12 @@
           <button class="button primary" type="button" id="run-illustration">จำลองสร้างและฝังภาพ</button>
         </div>
         <p class="muted illustration-note" id="illustration-rule"></p>
+        <div class="illustration-combined">
+          <button class="button primary" type="button" id="download-illustration-track" aria-describedby="illustration-track-help" disabled>ดาวน์โหลด Word พร้อมภาพและ Track Changes</button>
+          <button class="button" type="button" id="select-illustration-book" hidden>เลือกเล่ม «เดินย่านเก่าริมแม่น้ำ»</button>
+          <p class="muted" id="illustration-track-help"></p>
+          <p class="muted" id="illustration-track-status" role="status"></p>
+        </div>
         <div class="illustration-downloads">
           <p class="muted">Mark คือจุดที่ระบุไว้ในต้นฉบับสำหรับวางภาพ</p>
           <div class="tools" role="group" aria-label="ดาวน์โหลดไฟล์ตัวอย่างวางภาพ">
@@ -1166,6 +1175,7 @@
       formatted: "ทีมสำรวจ. (2568). คู่มือเส้นทางริมแม่น้ำ.",
     };
     const illustration = { scenario: "marked", completed: new Set(), captions: new Map() };
+    let illustrationDownloadPending = false;
     const captionExamples = {
       market: { caption: "แผงค้าตลาดเช้าริมแม่น้ำก่อนถึงท่าเรือ", alt: "คนขายและผู้ซื้อยืนริมแผงผักใต้ชายคาไม้ มีเรือจอดและชุมชนอีกฝั่งแม่น้ำ" },
       houses: { caption: "เรือนไม้สองชั้นริมทางเดินชุมชน", alt: "เรือนไม้เรียงตามทางเดินเลียบแม่น้ำ มีบานเกล็ดและกันสาดยื่นเหนือทางเดิน" },
@@ -1293,7 +1303,7 @@
     }
     const sampleSections = [
       {
-        id: "market",
+        id: "market", chapterId: "chapter-1",
         title: "1. ตลาดเช้าริมแม่น้ำ",
         text: "ร้านไม้เล็ก ๆ ใกล้ท่าน้ำเริ่มเปิดตั้งแต่เช้า แม่ค้าวางตะกร้าผักและผลไม้เรียงหน้าร้าน ผู้คนแวะซื้อของก่อนเดินต่อไปยังท่าเรือ",
         caption: "ตลาดเช้าริมแม่น้ำและร้านไม้ใกล้ท่าน้ำ",
@@ -1305,7 +1315,7 @@
         text: "เดินเลียบแม่น้ำจากตลาดไปประมาณ 10 นาที เมื่อถึงทางแยกให้เดินตามป้ายท่าเรือ เส้นทางช่วงนี้เดินได้ตลอดวัน",
       },
       {
-        id: "houses",
+        id: "houses", chapterId: "chapter-2",
         title: "3. เรือนไม้ริมทางเดิน",
         text: "เรือนไม้สองชั้นเรียงตัวอยู่ริมทางเดินเลียบแม่น้ำ บานเกล็ดไม้และกันสาดยื่นเป็นเงาลงบนทางเดินช่วงบ่าย",
         caption: "เรือนไม้และบานเกล็ดริมทางเดินเลียบแม่น้ำ",
@@ -1825,6 +1835,7 @@
       const selected = illustrationScenarios[illustration.scenario];
       const complete = illustration.completed.has(illustration.scenario);
       byId("illustration-rule").textContent = selected.description;
+      renderIllustrationDownload();
       byId("illustration-before").replaceChildren(...illustrationPage(false));
       const after = byId("illustration-after");
       const count = byId("illustration-count");
@@ -1855,6 +1866,26 @@
       }
       byId("run-illustration").textContent = complete ? "รัน Workflow ตัวอย่างอีกครั้ง" : "จำลองสร้างและฝังภาพ";
       renderCaptionControls(complete, selected.positions);
+    }
+
+    function renderIllustrationDownload() {
+      const available = state.bookId === "river";
+      const complete = illustration.completed.has(illustration.scenario);
+      const button = byId("download-illustration-track");
+      button.hidden = !available;
+      button.disabled = !complete || illustrationDownloadPending;
+      byId("select-illustration-book").hidden = available;
+      if (!available) byId("illustration-track-status").textContent = "";
+      let help = "ภาพประกอบชุดนี้ใช้กับต้นฉบับ «เดินย่านเก่าริมแม่น้ำ»";
+      if (available && !complete) {
+        help = "กดจำลองสร้างและฝังภาพเพื่อเตรียมไฟล์รวม";
+      } else if (available) {
+        const count = illustrationScenarios[illustration.scenario].positions.length;
+        const pending = changes.filter((change) => getDecision(change).status === "pending").length;
+        const revisions = pending ? "ข้อเสนอรอตรวจ " + pending + " รายการเป็น Track Changes" : "ตรวจข้อเสนอครบแล้ว";
+        help = "ฝังภาพ " + count + " ภาพในต้นฉบับ พร้อมผลตรวจล่าสุด · " + revisions;
+      }
+      byId("illustration-track-help").textContent = help;
     }
 
     function renderCaptionControls(complete, positions) {
@@ -2323,6 +2354,19 @@
       return request;
     }
 
+    function loadIllustrationWordImages(scenario, captions) {
+      return Promise.all(illustrationScenarios[scenario].positions.map(async (key, index) => {
+        const sample = sampleSections.find((section) => section.id === key);
+        const approved = captions.get(key);
+        return {
+          key, chapterId: sample.chapterId, width: 920, height: 517,
+          data: await loadIllustrationAsset(key),
+          caption: "ภาพที่ " + (index + 1) + " " + (approved?.caption ?? sample.caption),
+          alt: approved?.alt ?? sample.caption,
+        };
+      }));
+    }
+
     function downloadDocx(blob, filename) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -2366,8 +2410,7 @@
         '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
     }
 
-    function createReviewDocx(imageData) {
-      const clean = state.preview === "clean";
+    function createReviewDocx(images, { clean = state.preview === "clean" } = {}) {
       const footnoteReference = '<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="1"/></w:r>';
       const cell = (runs) => `<w:tc><w:tcPr><w:tcW w:w="4400" w:type="dxa"/></w:tcPr>${paragraph(runs)}</w:tc>`;
       const row = (cells) => `<w:tr>${cells.map(cell).join("")}</w:tr>`;
@@ -2378,9 +2421,7 @@
         '<w:tblGrid><w:gridCol w:w="4400"/><w:gridCol w:w="4400"/></w:tblGrid>' +
         row(table.headers.map((header) => run(header))) +
         row(table.cells.map((value, index) => run(value) + (index === 1 ? footnoteReference : ""))) + '</w:tbl>';
-      const figure = manuscript.find((chapter) => chapter.figure).figure;
       const footnote = manuscript.find((chapter) => chapter.table).table.footnote;
-      const image = { ...figure, key: "market", data: imageData };
       let paragraphs = paragraph(run(bookTitle()), "Title");
       for (const chapter of manuscript) {
         paragraphs += paragraph(run(chapter.title), "Heading1");
@@ -2402,25 +2443,28 @@
             paragraphs += paragraph(run(decision.status === "accepted" ? decision.text : change.original));
           }
         }
-        if (chapter.figure) paragraphs += paragraph(wordDrawing(image, 0)) + paragraph(run(figure.caption));
+        const imageIndex = images.findIndex((image) => image.chapterId === chapter.id);
+        if (imageIndex !== -1) {
+          const image = images[imageIndex];
+          paragraphs += paragraph(wordDrawing(image, imageIndex)) + paragraph(run(image.caption));
+        }
         if (chapter.table) {
           if (state.tableCaption) paragraphs += paragraph(run(state.tableCaption));
           paragraphs += tableXml(chapter.table);
         }
       }
 
-      return createWordPackage(paragraphs, [image], footnote);
+      return createWordPackage(paragraphs, images, footnote);
     }
 
-    function createIllustrationDocx(scenario, images, captions) {
-      const positions = illustrationScenarios[scenario].positions;
+    function createIllustrationDocx(images) {
       let paragraphs = paragraph(run("เดินย่านเก่าริมแม่น้ำ"), "Title");
       for (const sample of sampleSections) {
         paragraphs += paragraph(run(sample.title), "Heading1") + paragraph(run(sample.text));
-        const index = positions.indexOf(sample.id);
+        const index = images.findIndex((image) => image.key === sample.id);
         if (index === -1) continue;
-        const caption = captions.get(sample.id)?.caption ?? sample.caption;
-        paragraphs += paragraph(wordDrawing(images[index], index)) + paragraph(run("ภาพที่ " + (index + 1) + " " + caption));
+        const image = images[index];
+        paragraphs += paragraph(wordDrawing(image, index)) + paragraph(run(image.caption));
       }
       return createWordPackage(paragraphs, images);
     }
@@ -2678,6 +2722,7 @@
         byId("feedback").hidden = true;
         byId("caption-editor").hidden = true;
         byId("caption-download-status").textContent = "";
+        byId("illustration-track-status").textContent = "";
         renderIllustration();
         showMobileDocument(illustration.completed.has(illustration.scenario) ? "after" : "before");
       });
@@ -2685,14 +2730,47 @@
     byId("run-illustration").addEventListener("click", () => {
       illustration.completed.add(illustration.scenario);
       persistDraft();
+      byId("illustration-track-status").textContent = "";
       renderIllustration();
       showMobileDocument("after");
       const count = illustrationScenarios[illustration.scenario].positions.length;
       announce("ตัวอย่าง DOCX ฝังภาพแล้ว " + count + " จุด");
       if (matchMedia("(max-width: 43rem)").matches) {
+        const download = byId("download-illustration-track");
         const afterChoice = documentPicker.find((button) => button.dataset.documentPreview === "after");
-        afterChoice.focus({ preventScroll: true });
-        afterChoice.scrollIntoView({ block: "nearest" });
+        const target = download.hidden || download.disabled ? afterChoice : download;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    byId("select-illustration-book").addEventListener("click", () => {
+      selectBook("river", false);
+      history.replaceState({ ...history.state, book: state.bookId }, "");
+      renderIllustrationDownload();
+      const download = byId("download-illustration-track");
+      (download.disabled ? byId("run-illustration") : download).focus();
+    });
+
+    byId("download-illustration-track").addEventListener("click", async () => {
+      const scenario = illustration.scenario;
+      const captions = new Map(illustration.captions.get(scenario));
+      const status = byId("illustration-track-status");
+      illustrationDownloadPending = true;
+      renderIllustrationDownload();
+      status.textContent = "กำลังเตรียมไฟล์ Word";
+      try {
+        const images = await loadIllustrationWordImages(scenario, captions);
+        if (state.bookId !== "river" || illustration.scenario !== scenario) return;
+        downloadDocx(createReviewDocx(images, { clean: false }), "siamclmt-editorial-images-track-changes.docx");
+        status.textContent = "เริ่มดาวน์โหลดไฟล์ Word แล้ว";
+      } catch {
+        if (state.bookId === "river" && illustration.scenario === scenario) {
+          status.textContent = "สร้างไฟล์ Word ไม่สำเร็จ ลองดาวน์โหลดอีกครั้ง";
+        }
+      } finally {
+        illustrationDownloadPending = false;
+        renderIllustrationDownload();
       }
     });
 
@@ -2738,11 +2816,8 @@
       button.disabled = true;
       status.textContent = "กำลังเตรียมไฟล์ Word";
       try {
-        const images = await Promise.all(illustrationScenarios[scenario].positions.map(async (key) => ({
-          key, width: 920, height: 517, data: await loadIllustrationAsset(key),
-          alt: captions.get(key)?.alt ?? sampleSections.find((sample) => sample.id === key).caption,
-        })));
-        downloadDocx(createIllustrationDocx(scenario, images, captions), "siamclmt-captioned-" + scenario + ".docx");
+        const images = await loadIllustrationWordImages(scenario, captions);
+        downloadDocx(createIllustrationDocx(images), "siamclmt-captioned-" + scenario + ".docx");
         if (illustration.scenario === scenario) status.textContent = "เริ่มดาวน์โหลดไฟล์ Word แล้ว";
       } catch {
         if (illustration.scenario === scenario) status.textContent = "สร้างไฟล์ Word ไม่สำเร็จ ลองดาวน์โหลดอีกครั้ง";
@@ -3005,9 +3080,11 @@
       button.disabled = true;
       status.textContent = "กำลังเตรียมไฟล์ Word";
       try {
-        const image = await loadIllustrationAsset("market");
+        const data = await loadIllustrationAsset("market");
         if (state.bookId !== book || state.preview !== preview) return;
-        downloadDocx(createReviewDocx(image), filename);
+        const chapter = manuscript.find((chapter) => chapter.figure);
+        const image = { ...chapter.figure, key: "market", chapterId: chapter.id, data };
+        downloadDocx(createReviewDocx([image]), filename);
         status.removeAttribute("data-error");
         status.textContent = "เริ่มดาวน์โหลด " + filename;
       } catch {
