@@ -62,6 +62,7 @@
     #selection-delta[data-direction="removed"] { color: var(--removed); }
     .summary-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .8rem; margin-top: .46rem; border-top: 1px solid var(--line); }
     .summary-links a { display: inline-flex; align-items: center; min-height: 2.25rem; font-weight: 650; }
+    .quote-button { width: 100%; margin-top: .4rem; }
     .summary .warning { margin-top: .2rem; color: var(--warning); }
     .warning a { color: inherit; }
     .features { margin-top: 1.25rem; scroll-margin-top: 1rem; }
@@ -75,6 +76,9 @@
     }
     .button:hover { border-color: #92a9ce; background: var(--wash); color: var(--accent); }
     .button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: white; }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .button.primary:not(:disabled):hover { background: var(--navy); border-color: var(--navy); }
+    .button.primary:disabled { background: var(--wash); border-color: var(--line); color: var(--muted); cursor: default; }
     .table-frame { overflow: hidden; }
     .feature-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
     .check-col { width: 3.2rem; }
@@ -122,6 +126,7 @@
     .dependency a { color: inherit; }
     .scope-note { max-width: 77ch; margin-top: .8rem; color: var(--muted); font-size: .89rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .quote-document { display: none; }
     @media (min-width: 65rem) {
       .plan dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .5rem; }
     }
@@ -151,20 +156,55 @@
       .group-subtotal::before { content: none; }
       .group-heading th { padding-inline-start: .65rem; }
       .item-state { font-size: .75rem; }
-      .payment, .features, #ai-features, [data-item], input { scroll-margin-top: 9rem; }
+      .payment, .features, #ai-features, [data-item], input { scroll-margin-top: var(--summary-offset, 12rem); }
     }
+    @page { size: A4; margin: 13mm 14mm; }
     @media print {
-      :root, .masthead { background: white; }
-      .wrap { width: 100%; }
-      .toolbar, .check-cell, .masthead a, .summary-links, .feature-detail summary, .empty { display: none; }
-      .proposal { display: block; }
-      .summary { position: static; margin-bottom: .65rem; }
-      .terms { break-inside: avoid; }
-      .feature-table tr { break-inside: avoid; }
-      .feature-table tr[data-selected="false"], tbody[data-empty="true"] { display: none; }
-      tr[data-selected="true"] { display: table-row; }
-      tbody[data-empty="false"] { display: table-row-group; }
-      details::details-content { content-visibility: visible; }
+      :root { background: white; }
+      .masthead, main.wrap { display: none; }
+      .quote-document {
+        display: block; font-size: 10pt; line-height: 1.48;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .quote-header {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8mm;
+        border-block-end: 1.5pt solid var(--navy); padding-block-end: 4mm;
+      }
+      .quote-header h1 { font-size: 24pt; }
+      .quote-subject { font-size: 12pt; }
+      .quote-meta { text-align: end; }
+      .quote-meta .wordmark { font-size: 14pt; }
+      .quote-total {
+        display: flex; justify-content: space-between; align-items: center; gap: 3mm;
+        margin-block: 4mm; padding: 2.2mm 3.5mm; background: var(--wash); color: var(--navy);
+      }
+      .quote-total h2 { font-size: 11pt; }
+      #quote-total-value { font-size: 17pt; font-variant-numeric: tabular-nums; }
+      .quote-payment, .quote-notes { break-inside: avoid; margin-block-end: 4mm; }
+      .quote-payment h2, .quote-features-title { font-size: 11.5pt; }
+      .quote-payment .plans { margin-top: 1.5mm; border-radius: 0; }
+      .quote-payment .plan header { min-height: 0; padding: 1.6mm 2.2mm; font-size: 9pt; }
+      .quote-payment .plan h3 { font-size: 10pt; }
+      .quote-payment .plan dl { padding: 1.2mm 2.2mm; }
+      .quote-payment .plan dl > div:not([hidden]) { display: flex; justify-content: space-between; gap: 2mm; }
+      .quote-payment .plan dl > div + div { margin-top: .5mm; }
+      .quote-payment .plan dt, .quote-payment .plan dd, .quote-payment .plan strong { font-size: 9pt; }
+      .quote-features-title { margin-bottom: 1.1mm; break-after: avoid-page; }
+      .quote-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      .quote-table col:nth-child(2) { width: 22mm; }
+      .quote-table col:last-child { width: 30mm; }
+      .quote-table th, .quote-table td { padding: 1.05mm 2.2mm; border-bottom: .45pt solid var(--line); text-align: start; }
+      .quote-table thead { display: table-header-group; }
+      .quote-table thead th { background: var(--navy); color: white; }
+      .quote-table td:last-child, .quote-table thead th:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+      .quote-table .quote-type { color: var(--muted); font-size: 9pt; }
+      .quote-table tr { break-inside: avoid; }
+      .quote-table .quote-group { break-after: avoid-page; }
+      .quote-group > * { background: var(--wash); color: var(--navy); }
+      .quote-subtotal { font-weight: 700; }
+      .quote-dependency { color: var(--warning); font-size: 9pt; }
+      .quote-notes { margin-block: 3mm 0; color: var(--muted); font-size: 9pt; }
+      .quote-notes p + p { margin-top: 1mm; }
     }
   </style>
 </head>
@@ -194,6 +234,7 @@
           <a href="#ai-features" class="ai-jump">งาน AI</a>
         </nav>
         <p class="warning" id="missing-work" hidden><a id="missing-link" href="#"></a></p>
+        <button class="button primary quote-button" type="button" id="export-quote" disabled>ส่งออกใบเสนอราคา</button>
         <p id="announcement" role="status" aria-atomic="true" class="sr-only"></p>
       </aside>
       <div class="content">
@@ -1052,6 +1093,26 @@
       </div>
     </form>
   </main>
+  <article class="quote-document" aria-labelledby="quote-title">
+    <header class="quote-header">
+      <div><h1 id="quote-title">ใบเสนอราคา</h1><p class="quote-subject">พัฒนาเว็บบรรณาธิการ</p></div>
+      <div class="quote-meta"><p class="wordmark" lang="en">SiamClmt</p><p id="quote-date"></p></div>
+    </header>
+    <section class="quote-total" aria-labelledby="quote-total-label">
+      <div><h2 id="quote-total-label">ค่าพัฒนารวมก่อน VAT</h2><p id="quote-count"></p></div>
+      <p><strong id="quote-total-value"></strong> บาท</p>
+    </section>
+    <section class="quote-payment" aria-labelledby="quote-payment-label">
+      <h2 id="quote-payment-label">ทางเลือกการชำระเงิน <span class="muted">(บาทก่อน VAT)</span></h2>
+      <div id="quote-plans"></div>
+    </section>
+    <h2 class="quote-features-title" id="quote-features-label">รายการฟีเจอร์ที่เลือก</h2>
+    <table class="quote-table" id="quote-table" aria-labelledby="quote-features-label">
+      <colgroup><col><col><col></colgroup>
+      <thead><tr><th scope="col">ฟีเจอร์</th><th scope="col">ประเภท</th><th scope="col">ราคา (บาท)</th></tr></thead>
+    </table>
+    <footer class="quote-notes" id="quote-notes"></footer>
+  </article>
   <script>
     const field = (id) => document.getElementById(id);
     const form = document.querySelector(".proposal");
@@ -1060,6 +1121,7 @@
     const format = new Intl.NumberFormat("th-TH");
     const groups = Array.from(document.querySelectorAll("[data-group]"), (group) => ({
       group,
+      title: group.querySelector(".group-heading th").textContent.trim(),
       subtotal: group.querySelector(".group-subtotal"),
       items: Array.from(group.querySelectorAll("[data-item]"), (row) => ({
         row,
@@ -1076,6 +1138,10 @@
     const byId = new Map(items.map((item) => [item.checkbox.id, item]));
     const recommendedTotal = items.reduce((sum, item) => sum + (item.extra ? 0 : Number(item.amount.value)), 0);
     let activeFilter = "all";
+
+    function missingRequirements(item) {
+      return item.needs.map((key) => byId.get(key)).filter(({ checkbox }) => !checkbox.checked);
+    }
 
     function updatePlan(total, percent, count, ids) {
       const initial = Math.round(total * percent / 100);
@@ -1128,7 +1194,7 @@
           if (selection === "added") added += 1;
           if (selection === "removed") removed += 1;
 
-          const needed = selected ? item.needs.map((key) => byId.get(key)).filter((required) => !required.checkbox.checked) : [];
+          const needed = selected ? missingRequirements(item) : [];
           if (item.note) {
             item.note.hidden = needed.length === 0;
             if (needed.length) {
@@ -1156,6 +1222,7 @@
       all.checked = count === items.length;
       all.indeterminate = count > 0 && count < items.length;
       field("total").textContent = format.format(total);
+      field("export-quote").disabled = count === 0;
       const difference = total - recommendedTotal;
       const summaryDelta = field("selection-delta");
       summaryDelta.dataset.direction = difference > 0 ? "added" : difference < 0 ? "removed" : "flat";
@@ -1179,6 +1246,75 @@
         field("announcement").textContent = field("selected").textContent + " รวม " + field("total").textContent + " บาทก่อน VAT"
           + (incomplete.length ? " ยังขาดงานที่ใช้ร่วมกัน " + incomplete.length + " รายการ" : "");
       }
+    }
+
+    function renderQuote() {
+      const table = field("quote-table");
+      for (const body of Array.from(table.tBodies)) body.remove();
+      let count = 0;
+      let total = 0;
+      for (const { title, items: members } of groups) {
+        const selected = members.filter(({ checkbox }) => checkbox.checked);
+        if (!selected.length) continue;
+        const body = table.createTBody();
+        const groupRow = body.insertRow();
+        groupRow.className = "quote-group";
+        const heading = document.createElement("th");
+        heading.scope = "rowgroup";
+        heading.colSpan = 2;
+        heading.textContent = title;
+        groupRow.append(heading);
+        const subtotal = groupRow.insertCell();
+        subtotal.className = "quote-subtotal";
+        let groupTotal = 0;
+        for (const item of selected) {
+          const price = Number(item.amount.value);
+          const row = body.insertRow();
+          const name = row.insertCell();
+          name.textContent = item.title;
+          const missing = missingRequirements(item);
+          if (missing.length) {
+            const warning = document.createElement("p");
+            warning.className = "quote-dependency";
+            warning.textContent = "ยังขาดฟีเจอร์ที่ใช้ร่วมกัน · " + missing.map(({ title }) => title).join(", ");
+            name.append(warning);
+          }
+          const type = row.insertCell();
+          type.className = "quote-type";
+          type.textContent = item.extra ? "ส่วนเพิ่ม" : "พื้นฐาน";
+          row.insertCell().textContent = price ? format.format(price) : "รวมในชุด";
+          groupTotal += price;
+        }
+        subtotal.textContent = format.format(groupTotal);
+        count += selected.length;
+        total += groupTotal;
+      }
+      field("quote-count").textContent = "ฟีเจอร์ที่เลือก " + count + " รายการ";
+      field("quote-total-value").textContent = format.format(total);
+      field("quote-date").textContent = new Intl.DateTimeFormat("th-TH", {
+        dateStyle: "long", timeZone: "Asia/Bangkok",
+      }).format(new Date());
+      const plans = field("payment-plans").querySelector(".plans").cloneNode(true);
+      for (const element of plans.querySelectorAll("[id], [aria-labelledby]")) {
+        element.removeAttribute("id");
+        element.removeAttribute("aria-labelledby");
+      }
+      field("quote-plans").replaceChildren(plans);
+      const notes = Array.from(form.querySelectorAll("p.scope-note"), (note) => note.cloneNode(true));
+      for (const note of notes) note.removeAttribute("class");
+      field("quote-notes").replaceChildren(...notes);
+    }
+
+    field("export-quote").addEventListener("click", () => {
+      renderQuote();
+      window.print();
+    });
+    window.addEventListener("beforeprint", renderQuote);
+    if ("ResizeObserver" in window) {
+      const summary = form.querySelector(".summary");
+      new ResizeObserver(() => {
+        form.style.setProperty("--summary-offset", Math.ceil(summary.getBoundingClientRect().height + 10) + "px");
+      }).observe(summary);
     }
 
     for (const filter of filters) {
